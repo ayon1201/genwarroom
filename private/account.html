@@ -29,6 +29,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 <header class="top"><div class="brand"><span class="ink" aria-hidden="true"></span><div><h1>GenSec war room</h1><p class="mute small" id="who" style="margin:0">Account</p></div></div>
 <div class="inl"><a class="btn" href="/">Back to the dashboard</a><button id="logout" type="button">Log out</button></div></header>
 <main class="band">
+ <section class="card" id="storewarn" hidden style="background:var(--bad);color:#fff"><h2 style="color:#fff">Your data will be wiped on the next deploy</h2>
+  <p style="margin:0">The database is saved at <code id="sw-dir"></code>, which is not on a Railway volume. Every redeploy starts from an empty disk, so stances, notes and logins would all be lost. Download a backup below now, then in Railway add a volume to this service with mount path <code>/data</code> and set the variable <code>DATA_DIR</code> to <code>/data</code>. After it redeploys, log in with the ADMIN_USERNAME and ADMIN_PASSWORD from Railway and restore the backup.</p></section>
  <div class="grid">
   <section class="card"><h2>Change your password</h2>
    <form id="pw"><label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password" required>
@@ -44,8 +46,10 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
  </div>
  <section class="card" id="userscard" hidden><h2>Team accounts</h2><p class="mute small">Send each teammate their username and starting password privately, and ask them to change the password after their first log-in. Disabling an account logs that person out at once.</p>
   <div class="scroll"><table><thead><tr><th>Name</th><th>Username</th><th>Access</th><th>Last log-in</th><th></th></tr></thead><tbody id="users"></tbody></table></div><div class="msg" id="umsg" role="status"></div></section>
- <section class="card" id="backcard" hidden><h2>Backups</h2><p class="mute small">Download everything the team has entered (stances, committees, remarks, tasks) as one file. Keep backups somewhere private; they contain your notes on classmates.</p>
+ <section class="card" id="backcard" hidden><h2>Backups</h2><p class="mute small">Download everything the team has entered (stances, committees, remarks, tasks) together with every login account, as one file. Restoring it brings back the data and the logins, so teammates sign in with the same usernames and passwords as before. Passwords are stored scrambled, never in readable form, but keep backups somewhere private: they hold your notes on classmates. Download a fresh one before every update.</p>
   <div class="inl"><a class="btn pri" href="/api/admin/export" download>Download a backup</a><label class="btn" for="imp" style="margin:0;color:var(--ink)">Restore from a backup…</label><input type="file" id="imp" accept=".json,application/json" hidden></div><div class="msg" id="bmsg" role="status"></div></section>
+ <section class="card" id="orphcard" hidden><h2>Old accounts still in the data</h2><p class="mute small">These accounts no longer exist, but people, remarks or tasks are still assigned to them, so the dashboard shows them as "Teammate". This happens when accounts are recreated after a wipe. Work out who each one was from the people they own, pick that person's new account, and press Hand over. Everything moves across and the old entry disappears.</p>
+  <div class="scroll"><table><thead><tr><th>Old account</th><th>What is still assigned to it</th><th>Give it to</th><th></th></tr></thead><tbody id="orph"></tbody></table></div><div class="msg" id="omsg" role="status"></div></section>
 </main>
 <script>
 {
@@ -63,7 +67,7 @@ $('#gen').addEventListener('click',()=>{$('#nu-pass').value=genPw()});
 $('#nu').addEventListener('submit',async e=>{e.preventDefault();const m=$('#numsg'),out=$('#nuout');out.textContent='';
  const body={name:$('#nu-name').value.trim(),username:$('#nu-user').value.trim(),role:$('#nu-role').value,password:$('#nu-pass').value};
  try{await api('/api/admin/users',{method:'POST',headers:H,body:JSON.stringify(body)});say(m,'Account created. Send these details to '+body.name+' privately:',true);
-  const d=document.createElement('div');d.className='secret';d.textContent=`Username: ${body.username}   Password: ${body.password}`;out.append(d);e.target.reset();loadUsers()}catch(x){say(m,x.message)}});
+  const d=document.createElement('div');d.className='secret';d.textContent=`Username: ${body.username}   Password: ${body.password}`;out.append(d);e.target.reset();loadUsers();loadOrphans()}catch(x){say(m,x.message)}});
 async function loadUsers(){const r=await api('/api/admin/users');const tb=$('#users');
  tb.innerHTML=r.users.map(u=>`<tr data-id="${esc(u.id)}"><td><input value="${esc(u.name)}" data-f="name" aria-label="Name"></td><td>${esc(u.username)}${u.id===me.id?' <span class="tag">you</span>':''}${u.disabled?' <span class="tag">disabled</span>':''}</td>
  <td><select data-f="role" aria-label="Access">${['admin','editor','viewer'].map(x=>`<option${x===u.role?' selected':''}>${x}</option>`).join('')}</select></td><td class="small mute">${u.last_login?esc(u.last_login.slice(0,10)):'Never'}</td>
@@ -74,9 +78,27 @@ $('#users').addEventListener('click',async e=>{const b=e.target.closest('button[
   if(a==='toggle'){await api('/api/admin/users/'+id,{method:'PATCH',headers:H,body:JSON.stringify({disabled:b.textContent==='Disable'})});say(m,'Saved.',true)}
   if(a==='del'){if(confirmKey!==id){confirmKey=id;return loadUsers()}confirmKey=null;await api('/api/admin/users/'+id,{method:'DELETE',headers:H});say(m,'Account deleted.',true)}
   loadUsers()}catch(x){say(m,x.message)}});
-$('#imp').addEventListener('change',async e=>{const f=e.target.files[0],m=$('#bmsg');if(!f)return;try{const j=JSON.parse(await f.text());const r=await api('/api/admin/import',{method:'POST',headers:H,body:JSON.stringify({docs:j.docs})});say(m,`Restored ${r.imported} records. Existing records with the same id were replaced.`,true)}catch(x){say(m,x.message)}e.target.value=''});
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0],m=$('#bmsg');if(!f)return;try{const j=JSON.parse(await f.text());
+ const r=await api('/api/admin/import',{method:'POST',headers:H,body:JSON.stringify(j.users?{docs:j.docs,users:j.users}:{docs:j.docs})});
+ let t=`Restored ${r.imported} records`+(j.users?` and ${r.users} login accounts. Teammates can sign in with their old usernames and passwords.`:'. This older backup has no login accounts in it, so recreate teammates below and use "Old accounts" to hand their work back.');
+ if(r.relogged)t+=' Your own account was replaced by the one in the backup, so from now on use the password it had.';
+ say(m,t,true);me=(await api('/api/me')).user;$('#who').textContent=`Signed in as ${me.name} (${me.username}) · ${me.role}`;loadUsers();loadOrphans()}catch(x){say(m,x.message)}e.target.value=''});
+let accts=[];
+async function loadOrphans(){const r=await api('/api/admin/orphans');accts=(await api('/api/admin/users')).users.filter(u=>!u.disabled);
+ $('#orphcard').hidden=!r.orphans.length;
+ $('#orph').innerHTML=r.orphans.map(o=>{const bits=[];if(o.people)bits.push(`owns ${o.people} ${o.people===1?'person':'people'} (${o.sample.map(esc).join(', ')}${o.people>o.sample.length?' and more':''})`);
+  if(o.remarks)bits.push(`${o.remarks} remark${o.remarks===1?'':'s'}${o.remarkSample?`, e.g. “${esc(o.remarkSample)}”`:''}`);if(o.tasks)bits.push(`${o.tasks} task${o.tasks===1?'':'s'}`);if(o.committees)bits.push(`owns ${o.committees} committee${o.committees===1?'':'s'}`);if(o.updates)bits.push(`made ${o.updates} recent updates`);
+  if(!bits.length)bits.push(o.refs?`${o.refs} other mentions`:'nothing, only a place in the team list');
+  return `<tr data-id="${esc(o.id)}"><td class="small">Old account …${esc(o.id.slice(-4))}${o.seen?`<br><span class="mute">last seen ${esc(o.seen.slice(0,10))}</span>`:''}</td><td class="small">${bits.join('; ')}</td>
+  ${o.refs?`<td><select aria-label="New account for this old one"><option value="">Pick an account</option>${accts.map(u=>`<option value="${esc(u.id)}">${esc(u.name)} (${esc(u.username)})</option>`).join('')}</select></td><td><button class="sm" data-a="relink">Hand over</button></td>`:`<td></td><td><button class="sm" data-a="drop">Remove</button></td>`}</tr>`}).join('')}
+$('#orph').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const tr=b.closest('tr'),m=$('#omsg');
+ if(b.dataset.a==='drop'){try{await api('/api/admin/relink',{method:'POST',headers:H,body:JSON.stringify({from:tr.dataset.id,to:null})});say(m,'Removed.',true);loadOrphans()}catch(x){say(m,x.message)}return}
+ const to=tr.querySelector('select').value;
+ if(!to)return say(m,'Pick the account to give it to first.');
+ try{const r=await api('/api/admin/relink',{method:'POST',headers:H,body:JSON.stringify({from:tr.dataset.id,to})});say(m,`Handed over. ${r.changed} records now point to ${accts.find(u=>u.id===to).name}.`,true);loadOrphans()}catch(x){say(m,x.message)}});
 (async()=>{try{me=(await api('/api/me')).user;$('#who').textContent=`Signed in as ${me.name} (${me.username}) · ${me.role}`;
- if(me.role==='admin'){$('#newcard').hidden=false;$('#userscard').hidden=false;$('#backcard').hidden=false;loadUsers()}}catch(x){}})();
+ if(me.role==='admin'){$('#newcard').hidden=false;$('#userscard').hidden=false;$('#backcard').hidden=false;loadUsers();loadOrphans();
+  api('/api/admin/storage').then(st=>{if(!st.persistent){$('#sw-dir').textContent=st.dataDir;$('#storewarn').hidden=false}}).catch(()=>{})}}catch(x){}})();
 }
 </script>
 </body></html>
