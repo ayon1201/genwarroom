@@ -18,14 +18,47 @@
   const meta = { fromCache: false, hasPendingWrites: false };
   const docSnap = (id, d) => ({ id, exists: !!d.exists, data: () => d.exists ? d.data : undefined, metadata: meta });
 
-  /* live updates: one event stream, many listeners keyed by collection */
+  /* live updates. Servers with a live event stream (the Railway/Docker version) push changes;
+     servers without one (the Vercel version) are asked every few seconds. After a dropped
+     connection everything on screen is reloaded, so nothing is missed. */
   const subs = new Map();
-  let es = null;
-  function stream() {
-    if (es) return;
-    es = new EventSource('/api/db/stream');
-    es.addEventListener('change', e => { try { const m = JSON.parse(e.data); for (const fn of (subs.get(m.col) || [])) fn(); } catch (x) { /* ignore */ } });
-    es.onerror = () => { /* the browser reconnects by itself */ };
+  const POLL_MS = 6000;
+  const refreshAll = () => { for (const set of subs.values()) for (const fn of set) fn(); };
+  let started = false, seq = null, timer = null, busy = false;
+  async function poll() {
+    clearTimeout(timer);
+    if (document.hidden || busy) return;
+    busy = true;
+    try {
+      const r = await api('/api/db/changes?since=' + (seq === null ? -1 : seq));
+      if (seq !== null) { if (r.reset) refreshAll(); else for (const c of (r.cols || [])) for (const fn of (subs.get(c) || [])) fn(); }
+      seq = r.seq;
+    } catch (e) { /* try again on the next tick */ }
+    busy = false;
+    timer = setTimeout(poll, POLL_MS);
+  }
+  function startStream() {
+    let es, everOpen = false, dropped = false;
+    const open = () => {
+      es = new EventSource('/api/db/stream');
+      es.addEventListener('open', () => { if (dropped) refreshAll(); everOpen = true; dropped = false; });
+      es.addEventListener('change', e => { try { const m = JSON.parse(e.data); for (const fn of (subs.get(m.col) || [])) fn(); } catch (x) { /* ignore */ } });
+      es.onerror = () => {
+        dropped = true;
+        if (es.readyState === EventSource.CLOSED) { setTimeout(open, everOpen ? 3000 : 10000); }
+      };
+    };
+    open();
+    // A phone or laptop waking up: reload what's on screen.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && dropped) refreshAll(); });
+  }
+  async function stream() {
+    if (started) return;
+    started = true;
+    let hasPolling = false;
+    try { const r = await fetch('/api/db/changes?since=-1', { credentials: 'same-origin' }); hasPolling = r.ok; } catch (e) { /* ignore */ }
+    if (hasPolling) { poll(); document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); }); }
+    else startStream();
   }
   function listen(col, fn) {
     stream();
