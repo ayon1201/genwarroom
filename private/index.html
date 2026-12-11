@@ -64,7 +64,7 @@ td select,td input{min-height:36px;padding:4px 6px;font-size:14px}
 #mapfig{height:min(92vw,780px)}
 #trend{min-height:170px;height:170px}
 .edge{stroke:var(--mute);stroke-opacity:.35;stroke-width:1}.ring{fill:none;stroke:var(--line);stroke-dasharray:3 4}
-.nd{stroke:var(--bg);stroke-width:1.5;cursor:pointer}.nd:hover{stroke:var(--ink)}.dim{opacity:.1}
+.nd{stroke:var(--ink);stroke-opacity:.45;stroke-width:1.2;cursor:pointer}.nd:hover{stroke-opacity:1}.nd:hover{stroke:var(--ink)}.dim{opacity:.1}
 .lbl{font-size:12px;fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 .rlbl{font-size:12px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--bg);border-left:1px solid var(--line);z-index:40;overflow-y:auto;padding:20px;box-shadow:-20px 0 40px rgb(0 0 0/.14)}
@@ -93,7 +93,15 @@ td select,td input{min-height:36px;padding:4px 6px;font-size:14px}
 .task{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
 .task.late{border-color:var(--sm2)}
 .big-n{font:800 clamp(40px,7vw,72px)/1 Archivo,sans-serif}
+.pk{position:relative;flex:1 1 220px}.pk input{width:100%}
+.pk-list{position:absolute;z-index:45;left:0;right:0;top:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0/.14);max-height:320px;overflow:auto}
+.pk-opt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--bg);font-weight:400;min-height:44px;padding:8px 12px}
+.pk-opt:hover,.pk-opt:focus{background:var(--vi2)}
+.selbar{position:sticky;top:96px;z-index:15;background:var(--vi2);border-radius:10px;padding:10px 14px}
+td input[type=checkbox],th input[type=checkbox]{width:20px;height:20px;min-height:0}
+.hit{fill:none;stroke:var(--ink);stroke-width:2.5}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
+@media(max-width:600px){.sticky{position:static}.selbar{top:0}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}.row{grid-template-columns:minmax(70px,110px) minmax(0,1fr) 46px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="sticky">
@@ -126,6 +134,7 @@ const pct=v=>isFinite(v)?Math.round(v*100)+'%':'–';
 const segLabel=k=>(SEGS.find(s=>s[0]===k)||[0,k.startsWith('Y1')?'1st yr, prog. unknown':k.startsWith('Y2')?'2nd yr, prog. unknown':'Group unknown'])[1];
 const secKey=s=>`${s.y||'?'}|${s.p||'?'}|${s.sec||'?'}`;
 const secLabel=k=>{const [y,p,sec]=k.split('|');return `${y==1?'1st':y==2?'2nd':'?'} yr ${p} ${sec==='?'?'(no section)':sec}`};
+const agoT=iso=>{if(!iso)return '';const m=Math.floor((Date.now()-Date.parse(iso))/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' h ago':ago(iso).toLowerCase()};
 const ago=iso=>{if(!iso)return 'Never';const d=Math.floor((Date.now()-Date.parse(iso))/864e5);return d<=0?'Today':d===1?'Yesterday':d+' days ago'};
 const today=()=>new Date().toISOString().slice(0,10);
 const now=()=>new Date().toISOString();
@@ -134,7 +143,7 @@ const S={base:[],roster:{},state:{},cands:{},scens:{},agenda:{},remarks:{},snaps
 const loaded=new Set();
 let db=null,user=null,myUid=null,canWrite=false,ver=0,names={},pmap={},dlFor='';
 const blankF=()=>({q:'',seg:'',sec:'',com:'',st:'',tier:'',own:'',flag:''});
-const V={tab:'overview',scen:null,f:blankF(),n:100,mapHl:'',drawer:null,agEdit:null,confirm:null,imp:null,bulkOwn:'',com:null,comQ:'',tf:'open',edq:''};
+const V={sel:new Set(),mapQ:'',tab:'overview',scen:null,f:blankF(),n:100,mapHl:'',drawer:null,agEdit:null,confirm:null,imp:null,bulkOwn:'',com:null,comQ:'',tf:'open',edq:''};
 try{V.scen=localStorage.getItem('gs-scen')}catch(e){}
 
 /* ---------- derived data ---------- */
@@ -183,8 +192,32 @@ const comIds=c=>[...new Set((c.members||[]).map(m=>m.s).filter(s=>s&&D().byId[s]
 function stBar(ids,sc,thin){const d=D(),cnt={};let n=0;for(const id of ids){const s=d.byId[id];if(!s)continue;n++;const c=stCls(stanceOf(s,sc));cnt[c]=(cnt[c]||0)+1}n=n||1;
  return `<div class="bar${thin?' thin':''}">${ST.map(t=>`<i class="c-${t[2]}" style="width:${((cnt[t[2]]||0)/n*100).toFixed(2)}%" title="${t[1]}: ${cnt[t[2]]||0}"></i>`).join('')}</div>`}
 const plabel=s=>`${s.n} · ${segLabel(s.seg)}${s.sec?' '+s.sec:''} · ${s.r||s.id}`;
+function picker(id,kind,o={}){return `<div class="pk"><input type="text" id="${id}" class="pk-in" data-pick="${kind}"${o.me?' data-me="1"':''} ${o.attrs||''} value="${esc(o.value||'')}" placeholder="${esc(o.ph||'Type a name or roll no.')}" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><div class="pk-list" role="listbox" hidden></div></div>`}
+function pkMatches(q,allowMe){q=String(q||'').trim().toLowerCase();if(!q)return [];const d=D(),out=[];
+ if(allowMe&&(meName().toLowerCase().includes(q)||'you'.startsWith(q)))out.push(['me','You ('+meName()+')','centre of the map',0]);
+ for(const s of d.list){const n=String(s.n).toLowerCase(),r=String(s.r||'').toLowerCase();let rank=-1;
+  if(r===q)rank=0;else if(n.startsWith(q))rank=1;else if(n.split(' ').some(w=>w.startsWith(q)))rank=2;else if(n.includes(q)||r.startsWith(q))rank=3;
+  if(rank>=0)out.push([s.id,s.n,`${segLabel(s.seg)}${s.sec?' '+s.sec:''} · ${s.r||''}`,rank]);if(out.length>60)break}
+ return out.sort((a,b)=>a[3]-b[3]).slice(0,8)}
+function showPk(inp){const list=inp.parentElement.querySelector('.pk-list');if(!list)return;const ms=pkMatches(inp.value,inp.dataset.me==='1');
+ if(!inp.value.trim()){list.hidden=true;inp.setAttribute('aria-expanded','false');return}
+ list.innerHTML=ms.map(m=>`<button type="button" class="pk-opt" role="option" data-act="pkpick" data-id="${esc(m[0])}" data-for="${esc(inp.id)}"><b>${esc(m[1])}</b> <span class="mute small">${esc(m[2])}</span></button>`).join('')||'<p class="mute small" style="padding:10px 12px;margin:0">No one matches. Try part of the name or the roll number.</p>';
+ list.hidden=false;inp.setAttribute('aria-expanded','true')}
+function hidePk(inp){const list=inp&&inp.parentElement&&inp.parentElement.querySelector('.pk-list');if(list){list.hidden=true;inp.setAttribute('aria-expanded','false')}}
+function resolvePerson(text,allowMe){const t=String(text||'').trim();if(!t)return {id:null};const d=D(),q=t.toLowerCase();
+ if(allowMe&&(q==='you'||q==='you ('+meName().toLowerCase()+')'||q===meName().toLowerCase()))return {id:'me'};
+ if(pmap[t])return {id:pmap[t]};
+ const byRoll=d.list.filter(s=>String(s.r||'').toLowerCase()===q);if(byRoll.length===1)return {id:byRoll[0].id};
+ const exact=d.list.filter(s=>String(s.n).toLowerCase()===q);if(exact.length===1)return {id:exact[0].id};if(exact.length>1)return {id:null,why:'more than one person is called that'};
+ const part=d.list.filter(s=>String(s.n).toLowerCase().includes(q));if(part.length===1)return {id:part[0].id};
+ return {id:null,why:part.length?'matches '+part.length+' people':'no match'}}
+const pickedId=(inp,allowMe)=>inp?(inp.dataset.sid||resolvePerson(inp.value,allowMe).id):null;
+function wouldLoop(person,influencer){let p=influencer;for(let i=0;i<30&&p&&p!=='me';i++){if(p===person)return true;const o=D().byId[p];p=o&&(o.st.core?'me':o.st.via)}return false}
+async function setVia(person,influencer){const d=D();if(!d.byId[person])return false;if(person===influencer){toast('Someone cannot influence themselves.');return false}
+ if(influencer!=='me'&&wouldLoop(person,influencer)){toast(`That would make a loop: ${d.byId[person].n} already influences ${d.byId[influencer]?.n||'them'}.`);return false}
+ await saveSt(person,{via:influencer,core:false});return true}
 function ensureDL(){const d=D();const key=d.v+':'+d.list.length;if(dlFor===key)return;dlFor=key;pmap={};pmap['You ('+meName()+')']='me';
- const o=['<option value="'+esc('You ('+meName()+')')+'">'];for(const s of d.list){const l=plabel(s);pmap[l]=s.id;o.push(`<option value="${esc(l)}">`)}$('#dl-people').innerHTML=o.join('')}
+ for(const s of d.list){pmap[plabel(s)]=s.id}}
 
 /* ---------- writes ---------- */
 const qmap={};
@@ -220,12 +253,12 @@ async function loadNames(ids){if(!user)return;const need=[...new Set(ids)].filte
 const TABS=['overview','map','people','committees','tasks','agenda','scenarios','eday','setup'];
 function route(){let h=location.hash.slice(1);if(h==='students')h='people';V.tab=TABS.includes(h)?h:'overview';document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+V.tab?'page':'false'));render()}
 let raf=0;function bump(){ver++;if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
-function render(){const keep=[...document.querySelectorAll('[data-keep]')].filter(e=>e.dataset.dirty||e===document.activeElement).map(e=>[e.id,e.value,!!e.dataset.dirty]);
+function render(){const ae0=document.activeElement;const keep=[...document.querySelectorAll('input[id],textarea[id]')].filter(e=>!['checkbox','radio','range','file'].includes(e.type)&&(e===ae0||(e.dataset.keep!==undefined&&e.dataset.dirty))).map(e=>[e.id,e.value,!!e.dataset.dirty,e.dataset.sid||'']);
  const ae=document.activeElement,aid=ae&&ae.id;let sel=null;try{if(aid&&ae.selectionStart!=null)sel=[ae.selectionStart,ae.selectionEnd]}catch(e){}
  ensureDL();renderHead();$('#main').innerHTML=({overview:vOverview,map:vMap,people:vPeople,committees:vComs,tasks:vTasks,agenda:vAgenda,scenarios:vScen,eday:vEday,setup:vSetup})[V.tab]();
  renderDrawer();
- for(const [id,v,dirty] of keep){const e=document.getElementById(id);if(e){e.value=v;if(dirty)e.dataset.dirty=1}}
- if(aid){const e=document.getElementById(aid);if(e&&e!==document.activeElement){e.focus({preventScroll:true});if(sel)try{e.setSelectionRange(sel[0],sel[1])}catch(x){}}}
+ for(const [id,v,dirty,sid] of keep){const e=document.getElementById(id);if(e){e.value=v;if(dirty)e.dataset.dirty=1;if(sid)e.dataset.sid=sid}}
+ if(aid){const e=document.getElementById(aid);if(e&&e!==document.activeElement){e.focus({preventScroll:true});if(sel)try{e.setSelectionRange(sel[0],sel[1])}catch(x){}if(e.classList.contains('pk-in')&&e.value&&!e.dataset.sid)showPk(e)}}
  after()}
 function renderHead(){const sc=scen(),sel=$('#scenSel');const ids=Object.keys(S.scens).sort((a,b)=>String(S.scens[a].at||'').localeCompare(String(S.scens[b].at||'')));
  sel.innerHTML=ids.length?ids.map(id=>`<option value="${esc(id)}"${id===sc._id?' selected':''}>${esc(S.scens[id].name||'Untitled')}${id===S.config.official?' (official)':''}</option>`).join(''):'<option>No scenarios yet</option>';
@@ -253,6 +286,7 @@ function vOverview(){const d=D();if(!d.list.length)return emptyImport();const sc
  const wk=Date.now()-7*864e5,act={};for(const s of Object.values(S.state))if(s.by&&s.upd&&Date.parse(s.upd)>wk)act[s.by]=(act[s.by]||0)+1;
  for(const r of Object.values(S.remarks))if(r.by&&Date.parse(r.at)>wk)act[r.by]=(act[r.by]||0)+1;
  const actRows=Object.entries(act).sort((a,b)=>b[1]-a[1]);
+ const recent=Object.entries(S.state).filter(([id,x])=>x.by&&x.upd&&d.byId[id]).sort((a,b)=>String(b[1].upd).localeCompare(String(a[1].upd))).slice(0,10);
  return `<section class="band"><h2>${pr?(ld===Infinity?`${esc(meName())} is unopposed for ${PN[mp][1]} so far`:ld>=0?`${esc(meName())} leads the ${PN[mp][2]} race by about ${Math.round(ld)} votes`:`${esc(meName())} trails the ${PN[mp][2]} race by about ${Math.round(-ld)} votes`):'Place yourself in a position to see your race'}</h2>
  <p class="mute">Scenario: ${esc(sc.name||'')}. Solid bars are committed votes; the lighter part is each candidate's share if undecided voters split evenly. Turnout is ${S.config.turnout?.Y1??75}% for 1st years and ${S.config.turnout?.Y2??65}% for 2nd years (change it in Setup).</p>
  <div class="kpis">${kp.map(k=>`<div class="kpi card"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>
@@ -262,7 +296,8 @@ function vOverview(){const d=D();if(!d.list.length)return emptyImport();const sc
  ${coms.map(([c,ids,m])=>`<div class="row"><span class="nm"><button class="link" data-act="opencom" data-id="${esc(c._id)}">${esc(c.name)}</button></span>${stBar(ids,sc)}<span class="num">${m.f}/${ids.length}</span></div>`).join('')||'<p class="mute small">No committees yet.</p>'}</div>
  <div class="card" style="margin-top:16px"><h3>Your projected share over time</h3><div class="fig" id="trend"><svg role="img" aria-label="Trend of projected share"></svg></div><p class="mute small">One snapshot of the official scenario is saved each day someone on the team opens this page.</p></div></div>
  <div class="grid" style="align-content:start">${others}
- <div class="card"><h3>Team activity, last 7 days</h3>${actRows.length?`<ul class="list">${actRows.map(([u,n])=>`<li><span>${esc(uname(u))}</span><span class="num">${n} updates</span></li>`).join('')}</ul>`:'<p class="mute small">No updates logged this week.</p>'}</div></div></div></section>
+ <div class="card"><h3>Team activity, last 7 days</h3>${actRows.length?`<ul class="list">${actRows.map(([u,n])=>`<li><span>${esc(uname(u))}</span><span class="num">${n} updates</span></li>`).join('')}</ul>`:'<p class="mute small">No updates logged this week.</p>'}</div>
+ <div class="card"><h3>Latest updates</h3>${recent.length?`<ul class="list">${recent.map(([id,x])=>`<li><span>${stDot(stanceOf(d.byId[id],sc))}${pbtn(id,d.byId[id].n)}<br><span class="mute small">by ${esc(uname(x.by))}</span></span><span class="mute small">${agoT(x.upd)}</span></li>`).join('')}</ul>`:'<p class="mute small">Nothing yet.</p>'}</div></div></div></section>
  <section class="band"><h2>Who to talk to next</h2><div class="grid">
  <div class="card"><h3>Influencers with the most undecided people around them</h3>${pri.length?`<ul class="list">${pri.map(([k,u])=>`<li>${pbtn(k,d.byId[k].n)}<span class="mute small">${u} undecided or unknown</span></li>`).join('')}</ul>`:'<p class="mute small">Set who influences whom on the People tab to see this.</p>'}</div>
  <div class="card"><h3>Supporters going cold</h3>${cold.length?`<ul class="list">${cold.map(s=>`<li>${pbtn(s.id,s.n)}<span class="mute small">${ago(s.st.last)}</span></li>`).join('')}</ul>`:'<p class="mute small">Nobody leaning your way has gone 10 days without contact.</p>'}</div>
@@ -276,27 +311,41 @@ function vMap(){const d=D();if(!d.list.length)return emptyImport();const sc=scen
  const cOpts=Object.values(S.coms).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
  return `<section class="band"><h2>${reached?`Your network reaches ${reached} of ${d.list.length} voters`:'Build your influence map'}</h2>
  <p class="mute">${esc(meName())} sits at the centre. Your core group and people you know directly form the first ring; each ring further out is one more step of "who can persuade whom". Colours show each person's stance in the current scenario. Click anyone to update them.</p>
- <div class="toolbar"><label>Highlight <select id="mapHl" data-ch="maphl"><option value="">Everyone</option><optgroup label="Batch">${SEGS.map(s=>`<option value="seg:${s[0]}"${V.mapHl==='seg:'+s[0]?' selected':''}>${s[1]}</option>`).join('')}</optgroup><optgroup label="Committee">${cOpts.map(c=>`<option value="com:${esc(c._id)}"${V.mapHl==='com:'+c._id?' selected':''}>${esc(c.name)}</option>`).join('')}</optgroup></select></label>${legend()}</div>
- ${reached?`<div class="fig" id="mapfig"><svg role="img" aria-label="Influence map"></svg></div>`:`<div class="empty"><p>No network yet. Open a person on the <a href="#people">People</a> tab, tick <b>Core group</b> for your core team, then set "Influenced by" for the people each of them can reach.</p></div>`}
+ <div class="grid" style="margin:12px 0 18px">
+ <div class="card"><h3>Link two people</h3><p class="mute small">Pick someone with influence, then a person they can persuade.</p>
+  <label for="mk-from">Influencer</label>${picker('mk-from','mapfrom',{me:1,attrs:'data-keep'})}
+  <label for="mk-to" style="display:block;margin-top:8px">Can persuade</label>${picker('mk-to','mapto',{attrs:'data-keep'})}
+  <p><button class="pri" data-act="mklink">Link them</button></p></div>
+ <div class="card"><h3>Add a whole group</h3><p class="mute small">Everyone one influencer can reach: paste names or roll numbers, one per line.</p>
+  <label for="mb-from">Influencer</label>${picker('mb-from','mapfrom',{me:1,attrs:'data-keep'})}
+  <textarea id="mb-list" data-keep placeholder="B26012&#10;Ananya Singh&#10;H26044" style="margin-top:8px"></textarea>
+  <p><button class="pri" data-act="mbulk">Add them</button></p><p class="small" id="mb-out" aria-live="polite">${esc(V.mbOut||'')}</p></div>
+ <div class="card"><h3>Core group (${core.filter(id=>d.byId[id].st.core).length})</h3>
+  <ul class="list">${core.filter(id=>d.byId[id].st.core).map(id=>`<li>${pbtn(id,d.byId[id].n)}<button class="sm" data-act="coreoff" data-id="${esc(id)}">Remove</button></li>`).join('')||'<li class="mute small">Nobody yet.</li>'}</ul>
+  <label for="mc-add" style="display:block;margin-top:8px">Add to the core group</label><div class="inl">${picker('mc-add','core',{attrs:'data-keep'})}<button class="sm pri" data-act="coreadd">Add</button></div></div>
+ </div>
+ <div class="toolbar"><input type="search" id="map-q" placeholder="Find someone on the map" value="${esc(V.mapQ)}" data-in="mapq" aria-label="Find someone on the map" style="min-width:220px"><label>Highlight <select id="mapHl" data-ch="maphl"><option value="">Everyone</option><optgroup label="Batch">${SEGS.map(s=>`<option value="seg:${s[0]}"${V.mapHl==='seg:'+s[0]?' selected':''}>${s[1]}</option>`).join('')}</optgroup><optgroup label="Committee">${cOpts.map(c=>`<option value="com:${esc(c._id)}"${V.mapHl==='com:'+c._id?' selected':''}>${esc(c.name)}</option>`).join('')}</optgroup></select></label>${legend()}</div>
+ ${reached?`<div class="fig" id="mapfig"><svg role="img" aria-label="Influence map"></svg></div>`:`<div class="empty"><p>No network yet. Start with the <b>Core group</b> box above, then link the people each core member can reach.</p></div>`}
  </section><section class="band"><div class="card"><h3>Core group reach</h3>${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Core member</th><th>Group</th><th class="num">People reached</th><th class="num">For you</th><th class="num">Undecided or unknown</th><th class="num">Against</th></tr></thead><tbody>${rows.map(([s,n,m])=>`<tr><td>${pbtn(s.id,s.n)}${s.st.core?'':' <span class="mute small">(direct)</span>'}</td><td>${segLabel(s.seg)}</td><td class="num">${n}</td><td class="num">${m.f}</td><td class="num">${m.u}</td><td class="num">${m.a}</td></tr>`).join('')}</tbody></table></div><p class="mute small">Across the whole network: ${mR.f} for you, ${mR.u} undecided or unknown, ${mR.a} against.</p>`:'<p class="mute small">Nobody in the core group yet.</p>'}</div></section>`}
 
 let roMap=null,roTrend=null;
 function after(){if(roMap){roMap.disconnect();roMap=null}if(roTrend){roTrend.disconnect();roTrend=null}
  const mf=$('#mapfig');if(mf){roMap=new ResizeObserver(drawMap);roMap.observe(mf)}
  const tf=$('#trend');if(tf){roTrend=new ResizeObserver(drawTrend);roTrend.observe(tf)}}
-function hlTest(){const h=V.mapHl;if(!h)return null;if(h.startsWith('seg:')){const k=h.slice(4);return s=>s.seg===k}const set=new Set(comIds(S.coms[h.slice(4)]||{}));return s=>set.has(s.id)}
+function hlTest(){const h=V.mapHl,q=V.mapQ.trim().toLowerCase();if(q)return s=>String(s.n).toLowerCase().includes(q)||String(s.r||'').toLowerCase()===q;if(!h)return null;if(h.startsWith('seg:')){const k=h.slice(4);return s=>s.seg===k}const set=new Set(comIds(S.coms[h.slice(4)]||{}));return s=>set.has(s.id)}
 function drawMap(){const host=$('#mapfig');if(!host)return;const svg=host.querySelector('svg'),W=host.clientWidth,H=host.clientHeight,d=D(),sc=scen(),narrow=W<520;
  const mT=Math.max(2,Math.min(4,Math.max(0,...Object.values(d.tier)))),cx=W/2,cy=H/2,R=Math.min(W,H)/2-(narrow?14:70),ring=t=>R*Math.min(t,mT)/mT;const L={};
  const lf=id=>{if(L[id]!=null)return L[id];L[id]=1;let s=0;for(const c of (d.kids[id]||[]))if(d.tier[c])s+=lf(c);return L[id]=Math.max(1,s)};
  const pos={};const place=(id,a0,a1)=>{const k=(d.kids[id]||[]).filter(c=>d.tier[c]&&!pos[c]),tot=k.reduce((s,c)=>s+lf(c),0)||1;let a=a0;
   for(const c of k){const sp=(a1-a0)*lf(c)/tot,m=a+sp/2,r=ring(d.tier[c]);pos[c]=[cx+r*Math.cos(m),cy+r*Math.sin(m),m];place(c,a,a+sp);a+=sp}};
- place('me',-Math.PI/2,Math.PI*1.5);const hl=hlTest();
+ place('me',-Math.PI/2,Math.PI*1.5);const hl=hlTest(),small=Object.keys(pos).length<=40;
  let g='';for(let t=1;t<=mT;t++)g+=`<circle class="ring" cx="${cx}" cy="${cy}" r="${ring(t)}"/>`+(narrow?'':`<text class="rlbl" x="${cx+4}" y="${cy-ring(t)+14}">${RING[t]}</text>`);
  let e='',n='',lb='';
  for(const id in pos){const s=d.byId[id],[x,y,a]=pos[id],par=s.st.core?'me':s.st.via,pp=par==='me'?[cx,cy]:(pos[par]||[cx,cy]),dim=hl&&!hl(s)?' dim':'',t=d.tier[id],v=stanceOf(s,sc);
   e+=`<line class="edge${dim}" x1="${pp[0].toFixed(1)}" y1="${pp[1].toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
-  n+=`<circle class="nd c-${stCls(v)}${dim}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.st.core?9:t===1?7:t===2?5.5:4}" data-act="open" data-id="${esc(id)}"><title>${esc(s.n)} · ${esc(segLabel(s.seg))} · ${stName(v)}</title></circle>`;
-  if(!narrow&&t===1){const c=Math.cos(a),lx=x+c*14,ly=y+Math.sin(a)*14+4;lb+=`<text class="lbl" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${c>.25?'start':c<-.25?'end':'middle'}">${esc(String(s.n).split(' ')[0])}</text>`}}
+  n+=`<circle class="nd c-${stCls(v)}${dim}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(s.st.core?9:t===1?7:t===2?5.5:4)*(small?1.45:1)}" data-act="open" data-id="${esc(id)}"><title>${esc(s.n)} · ${esc(segLabel(s.seg))} · ${stName(v)}</title></circle>`;
+  const isHit=V.mapQ.trim()&&hl&&hl(s);if(isHit)n+=`<circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12"/>`;
+  if((!narrow&&(small||(t===1&&(d.kids.me||[]).length<=60)))||isHit){const c=Math.cos(a),lx=x+c*14,ly=y+Math.sin(a)*14+4;lb+=`<text class="lbl" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${c>.25?'start':c<-.25?'end':'middle'}">${esc(String(s.n).split(' ')[0])}</text>`}}
  svg.innerHTML=g+e+n+`<circle cx="${cx}" cy="${cy}" r="22" fill="var(--vi)"/><text x="${cx}" y="${cy+4}" text-anchor="middle" style="font:700 11px Inter;fill:var(--onvi)">${esc(String(meName()).split(' ')[0]).slice(0,8)}</text>`+lb}
 function drawTrend(){const host=$('#trend');if(!host)return;const svg=host.querySelector('svg'),W=host.clientWidth,H=host.clientHeight;
  const pts=Object.values(S.snaps).filter(s=>typeof s.share==='number').sort((a,b)=>String(a._id).localeCompare(String(b._id)));
@@ -320,7 +369,7 @@ function filtered(){const d=D(),sc=scen(),f=V.f,t0=Date.now(),q=f.q.trim().toLow
   if(f.flag==='off'&&s.oc!==0)return false;
   return true})}
 const comTags=(id,max=3)=>{const ms=D().comBy[id]||[];return ms.slice(0,max).map(m=>`<span class="tag">${esc((S.coms[m.c]?.name||m.c).replace(/\s*\(.*\)$/,''))}</span>`).join('')+(ms.length>max?`<span class="mute small">+${ms.length-max}</span>`:'')};
-function vPeople(){const d=D();if(!d.list.length)return emptyImport();const sc=scen(),f=V.f,xs=filtered(),shown=xs.slice(0,V.n);
+function vPeople(){const d=D();if(!d.list.length)return emptyImport();const sc=scen(),f=V.f,xs=filtered(),shown=xs.slice(0,V.n),canEditOwn=canWrite&&teamIds().length>0;
  const sel=(id,opts,cur)=>`<select id="${id}" data-ch="filter">${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===cur?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
  const viaName=s=>{const v=s.st.core?'me':s.st.via;return v==='me'?(s.st.core?'Core group':'You'):v&&d.byId[v]?esc(d.byId[v].n):'<span class="mute">Not set</span>'};
  const cs=Object.values(S.coms).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
@@ -334,18 +383,18 @@ function vPeople(){const d=D();if(!d.list.length)return emptyImport();const sc=s
  ${sel('f-own',[['','Any owner'],['none','Unassigned'],...teamIds().map(i=>[i,uname(i)])],f.own)}
  ${sel('f-flag',[['','No extra filter'],['core','Core group only'],['never','Never contacted'],['cold','Supporters going cold'],['off','Not on the campus list']],f.flag)}
  <button class="sm" data-act="clearf">Clear filters</button></div>
- ${canWrite&&teamIds().length?`<div class="toolbar"><span class="mute small">Give these ${xs.length} people to</span><select id="bulk-own" data-ch="bulkown">${ownOpts(V.bulkOwn)}</select><button class="sm" data-act="bulk">Assign</button></div>`:''}
- <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Group</th><th>Committees</th><th>Feeling about you</th><th>Influenced by</th><th>Owner</th><th>Last contact</th><th class="num">Notes</th></tr></thead><tbody>
- ${shown.map(s=>`<tr><td>${stDot(stanceOf(s,sc))}${pbtn(s.id,s.n)}${s.st.core?' <span class="tag">Core</span>':''}${s.oc===0?' <span class="tag warn2">Off list</span>':''}</td><td>${segLabel(s.seg)}${s.sec?' · '+esc(s.sec):''}${s.co?`<br><span class="mute small">${esc(s.co)}</span>`:''}</td><td>${comTags(s.id)}</td><td><select data-ch="sup" data-id="${esc(s.id)}" aria-label="Feeling about you">${sopt(s.st.sup)}</select></td><td>${viaName(s)}</td><td>${esc(s.st.own?uname(s.st.own):'')}</td><td>${s.st.last?ago(s.st.last):''}</td><td class="num">${(d.rem['st:'+s.id]||[]).length||''}</td></tr>`).join('')}
+ ${canEditOwn&&V.sel.size?`<div class="toolbar selbar"><b>${V.sel.size} ticked</b><span class="small">Give them to</span><select id="bulk-own" data-ch="bulkown">${ownOpts(V.bulkOwn)}</select>${danger('bulkgo','Assign these '+V.sel.size)}<button class="sm" data-act="selclear">Clear ticks</button></div>`:canEditOwn?'<p class="mute small">To give one person to a teammate, use the Owner box in their row. To assign several at once, tick them first.</p>':''}
+ <div class="scroll"><table class="stack"><thead><tr>${canEditOwn?`<th><input type="checkbox" data-ch="selall" aria-label="Tick everyone shown"${shown.length&&shown.every(s=>V.sel.has(s.id))?' checked':''}></th>`:''}<th>Name</th><th>Group</th><th>Committees</th><th>Feeling about you</th><th>Influenced by</th><th>Owner</th><th>Last contact</th><th class="num">Notes</th></tr></thead><tbody>
+ ${shown.map(s=>`<tr>${canEditOwn?`<td><input type="checkbox" data-ch="selone" data-id="${esc(s.id)}" aria-label="Tick ${esc(s.n)}"${V.sel.has(s.id)?' checked':''}></td>`:''}<td>${stDot(stanceOf(s,sc))}${pbtn(s.id,s.n)}${s.st.core?' <span class="tag">Core</span>':''}${s.oc===0?' <span class="tag warn2">Off list</span>':''}</td><td>${segLabel(s.seg)}${s.sec?' · '+esc(s.sec):''}${s.co?`<br><span class="mute small">${esc(s.co)}</span>`:''}</td><td>${comTags(s.id)}</td><td><select data-ch="sup" data-id="${esc(s.id)}" aria-label="Feeling about you">${sopt(s.st.sup)}</select></td><td>${viaName(s)}</td><td>${canEditOwn?`<select data-ch="rowown" data-id="${esc(s.id)}" aria-label="Owner of ${esc(s.n)}">${ownOpts(s.st.own)}</select>`:esc(s.st.own?uname(s.st.own):'')}</td><td>${s.st.last?ago(s.st.last):''}</td><td class="num">${(d.rem['st:'+s.id]||[]).length||''}</td></tr>`).join('')}
  </tbody></table></div>${xs.length>shown.length?`<p><button data-act="more">Show ${Math.min(100,xs.length-shown.length)} more</button></p>`:''}</section>`}
 
 function remarksBlock(on,label){const d=D(),rs=d.rem[on]||[],tid='rm-'+on.replace(/[^a-zA-Z0-9_-]/g,'_');
  return `${rs.length?rs.map(r=>`<div class="remark"><span class="small"><b>${esc(uname(r.by))}</b> <span class="mute">${esc(String(r.at||'').slice(0,10))}</span>${r.by===myUid?` <button class="link small mute" data-act="delrm" data-id="${esc(r._id)}">Delete</button>`:''}</span><p>${esc(r.text)}</p></div>`).join(''):`<p class="mute small">No remarks yet.</p>`}
  <div class="f"><label for="${tid}">${label}</label><textarea id="${tid}" data-keep></textarea></div><button class="sm" data-act="addrm" data-on="${esc(on)}" data-ta="${tid}">Add remark</button>`}
-function renderDrawer(){const dr=$('#drawer'),scr=$('#scrim');if(!V.drawer){dr.hidden=true;scr.hidden=true;return}
+function renderDrawer(){const dr=$('#drawer'),scr=$('#scrim');if(!V.drawer){dr.hidden=true;scr.hidden=true;dr.dataset.for='';return}const keepTop=dr.dataset.for===V.drawer?dr.scrollTop:0;
  const d=D(),s=d.byId[V.drawer];if(!s){V.drawer=null;dr.hidden=true;scr.hidden=true;return}
  const st=s.st,sce=scen(),via=st.core?'me':st.via,t=d.tier[s.id],kids=(d.kids[s.id]||[]).map(k=>d.byId[k]).filter(Boolean);
- const viaLabel=via==='me'?'You ('+meName()+')':via&&d.byId[via]?plabel(d.byId[via]):'';const myComs=d.comBy[s.id]||[];
+ const myComs=d.comBy[s.id]||[];
  const cands=Object.values(S.cands).filter(c=>c.sid===s.id);
  dr.innerHTML=`<div class="inl" style="justify-content:space-between"><h2 style="margin:0">${esc(s.n)}</h2><button data-act="close" aria-label="Close">Close</button></div>
  <p class="mute">${segLabel(s.seg)}${s.sec?' · Section '+esc(s.sec):''}${s.r?' · '+esc(s.r):''}${s.g?' · '+esc(s.g):''}</p>
@@ -358,7 +407,8 @@ function renderDrawer(){const dr=$('#drawer'),scr=$('#scrim');if(!V.drawer){dr.h
  <section><h3>Committees</h3>${myComs.length?`<ul class="list">${myComs.map(m=>`<li><span><button class="link" data-act="opencom" data-id="${esc(m.c)}">${esc(comName(m.c))}</button><br><span class="mute small">${esc([m.role,m.v].filter(Boolean).join(' · '))}</span></span><button class="sm" data-act="unjoin" data-c="${esc(m.c)}">Remove</button></li>`).join('')}</ul>`:'<p class="mute small">Not in any committee we know of.</p>'}
  <div class="inl" style="margin-top:8px"><select id="join-c" aria-label="Committee" style="flex:1 1 100%"><option value="">Add to committee…</option>${Object.values(S.coms).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(c=>`<option value="${esc(c._id)}">${esc(c.name)}</option>`).join('')}</select><input type="text" id="join-r" placeholder="Role, e.g. Junior member" data-keep style="flex:1 1 200px"><button class="sm" data-act="join">Add</button></div></section>
  <section><h3>Influence</h3><label class="inl" style="color:var(--ink)"><input type="checkbox" data-ch="core" ${st.core?'checked':''}> Core group member</label>
- ${st.core?'':`<div class="f"><label for="via-in">Influenced by</label><input type="text" id="via-in" list="dl-people" value="${esc(viaLabel)}" placeholder="Type a name" data-ch="via"></div>${via?'<button class="sm" data-act="clearvia">Clear</button>':''}`}
+ ${st.core?'':`<div class="f"><label for="via-in">Influenced by (who can persuade ${esc(String(s.n).split(' ')[0])})</label><div class="inl">${picker('via-in','via',{me:1,value:via==='me'?'You ('+meName()+')':via&&d.byId[via]?d.byId[via].n:'',ph:'Type a name or roll no.'})}${via?'<button class="sm" data-act="clearvia">Clear</button>':''}</div></div>`}
+ <div class="f"><label for="reach-in">Add someone ${esc(String(s.n).split(' ')[0])} can persuade</label>${picker('reach-in','reach',{ph:'Type a name or roll no.'})}</div>
  <p class="small">${kids.length?`Can reach ${kids.length} ${kids.length===1?'person':'people'} directly: ${kids.slice(0,12).map(k=>pbtn(k.id,k.n)).join(', ')}${kids.length>12?' and more':''}`:'<span class="mute">Nobody linked to them yet. Open someone else and pick this person as their influencer.</span>'}</p></section>
  <section><h3>Follow-up</h3><div class="f"><label for="own-sel">Owner on your team</label><select id="own-sel" data-ch="own">${ownOpts(st.own)}</select></div>
  <div class="inl"><span>Last contact: <b>${ago(st.last)}</b></span><button class="sm" data-act="today">Contacted today</button></div>
@@ -371,7 +421,7 @@ function renderDrawer(){const dr=$('#drawer'),scr=$('#scrim');if(!V.drawer){dr.h
  ${s.co?`<p class="small">Placed at <b>${esc(s.co)}</b></p>`:''}${s.wx?`<p class="small">Work experience: <b>${esc(s.wx)}</b></p>`:''}
  <div class="f"><label for="pf-tags">Tags (comma separated: hostel, sport, hometown, interests)</label><input type="text" id="pf-tags" value="${esc(st.tags||'')}" data-ch="tags"></div></section>
  <section><h3>Team remarks</h3>${remarksBlock('st:'+s.id,'What did they say? What do they care about?')}</section>`;
- dr.hidden=false;scr.hidden=false}
+ dr.hidden=false;scr.hidden=false;dr.dataset.for=V.drawer;dr.scrollTop=keepTop}
 
 function vComs(){const d=D(),sc=scen();
  if(V.com&&S.coms[V.com])return vCom(S.coms[V.com]);
@@ -392,11 +442,11 @@ function vCom(c){const d=D(),sc=scen(),ids=comIds(c),m=mix(ids,sc);const ms=(c.m
  <div class="card"><h3>Members</h3><div class="scroll"><table class="stack"><thead><tr><th style="min-width:170px">Name</th><th>Year</th><th>Role</th><th>Vertical</th><th>Feeling about you</th><th></th></tr></thead><tbody>
  ${linked.map(x=>{const s=d.byId[x.s];return `<tr><td>${stDot(stanceOf(s,sc))}${pbtn(s.id,s.n)}</td><td>${s.y==2?'2nd':'1st'} ${esc(s.p||'')} ${esc(s.sec||'')}</td><td><input type="text" value="${esc(x.role||'')}" data-ch="mrole" data-i="${x.i}" aria-label="Role"></td><td><input type="text" value="${esc(x.v||'')}" data-ch="mvert" data-i="${x.i}" aria-label="Vertical" style="width:110px"></td><td><select data-ch="sup" data-id="${esc(s.id)}" aria-label="Feeling about you">${sopt(s.st.sup)}</select></td><td><button class="sm" data-act="mdel" data-i="${x.i}">Remove</button></td></tr>`}).join('')||'<tr><td colspan="6" class="mute">No linked members yet.</td></tr>'}
  </tbody></table></div>
- <h3 style="margin-top:16px">Add a member</h3><div class="inl"><input type="text" id="am-p" list="dl-people" placeholder="Type a name" data-keep style="flex:2;min-width:200px"><input type="text" id="am-r" placeholder="Role" data-keep style="flex:1;min-width:120px"><input type="text" id="am-v" placeholder="Vertical" data-keep style="flex:1;min-width:110px"><button class="sm pri" data-act="madd">Add</button></div></div>
+ <h3 style="margin-top:16px">Add a member</h3><div class="inl">${picker('am-p','am',{attrs:'data-keep'})}<input type="text" id="am-r" placeholder="Role" data-keep style="flex:1;min-width:120px"><input type="text" id="am-v" placeholder="Vertical" data-keep style="flex:1;min-width:110px"><button class="sm pri" data-act="madd">Add</button></div></div>
  ${un.length?`<div class="card" style="margin-top:16px"><h3>Names to link (${un.length})</h3><p class="mute small">The brochure or poster gave only these names. Pick the right person, or type a name in the box.</p>
  ${un.map(x=>`<div class="remark"><b>${esc(x.nm)}</b> <span class="mute small">${esc([x.role,x.v,x.y==1?'1st yr':x.y==2?'2nd yr':''].filter(Boolean).join(' · '))}</span>
  <div class="inl" style="margin-top:6px">${(x.opts||[]).filter(o=>d.byId[o]).map(o=>`<button class="sm" data-act="mlink" data-i="${x.i}" data-s="${esc(o)}">${esc(d.byId[o].n)} · ${esc(d.byId[o].r||'')}${d.byId[o].sec?' · '+esc(d.byId[o].p+' '+d.byId[o].sec):''}</button>`).join('')}
- <input type="text" id="ml-${x.i}" list="dl-people" placeholder="Someone else" data-ch="mlinkin" data-i="${x.i}" style="min-width:180px">${danger('mdrop:'+c._id+':'+x.i,'Drop name')}</div></div>`).join('')}</div>`:''}
+ <div style="min-width:220px;flex:1">${picker('ml-'+x.i,'mlink',{attrs:`data-i="${x.i}"`,ph:'Someone else: type a name'})}</div>${danger('mdrop:'+c._id+':'+x.i,'Drop name')}</div></div>`).join('')}</div>`:''}
  </div><div>
  <div class="card"><h3>About this committee</h3><div class="f"><label for="cm-name">Name</label><input type="text" id="cm-name" value="${esc(c.name)}" data-ch="cmf" data-k="name"></div>
  <div class="f"><label for="cm-type">Type</label><select id="cm-type" data-ch="cmf" data-k="type">${CTYPES.map(t=>`<option${t===c.type?' selected':''}>${t}</option>`).join('')}</select></div>
@@ -413,7 +463,7 @@ function vTasks(){const ts=Object.values(S.tasks),d=D(),t0=today();
   <div class="inl">${['todo','doing','done'].filter(s=>s!==(t.st||'todo')).map(s=>`<button class="sm" data-act="tst" data-id="${esc(t._id)}" data-s="${s}">${s==='todo'?'To do':s==='doing'?'Doing':'Done'}</button>`).join('')}<select data-ch="town" data-id="${esc(t._id)}" aria-label="Owner">${ownOpts(t.own)}</select>${danger('tdel:'+t._id,'Delete')}</div></div>`}).join('')||'<p class="mute small">Nothing here.</p>'}</div>`;
  return `<section class="band"><h2>Tasks</h2><p class="mute">Campaign to-dos for the whole team: section visits, posters, meetings with committee heads. Link a task to a person or a committee so it shows up in context.</p>
  <div class="card"><h3>New task</h3><div class="inl"><input type="text" id="tk-t" placeholder="What needs doing" data-keep style="flex:3;min-width:220px"><select id="tk-o" aria-label="Owner">${ownOpts(myUid)}</select><input type="date" id="tk-d" aria-label="Due date"></div>
- <div class="inl" style="margin-top:8px"><input type="text" id="tk-p" list="dl-people" placeholder="Linked person (optional)" data-keep style="flex:2;min-width:200px"><select id="tk-c" aria-label="Linked committee"><option value="">No committee</option>${Object.values(S.coms).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(c=>`<option value="${esc(c._id)}">${esc(c.name)}</option>`).join('')}</select><button class="pri" data-act="tadd">Add task</button></div>
+ <div class="inl" style="margin-top:8px">${picker('tk-p','tk',{attrs:'data-keep',ph:'Linked person (optional)'})}<select id="tk-c" aria-label="Linked committee"><option value="">No committee</option>${Object.values(S.coms).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(c=>`<option value="${esc(c._id)}">${esc(c.name)}</option>`).join('')}</select><button class="pri" data-act="tadd">Add task</button></div>
  <textarea id="tk-n" placeholder="Details (optional)" data-keep style="margin-top:8px;min-height:60px"></textarea></div>
  <div class="toolbar">${[['open','Open'],['mine','Mine'],['done','Done'],['all','All']].map(([k,l])=>`<button class="sm${V.tf===k?' pri':''}" data-act="tf" data-k="${k}">${l}</button>`).join('')}</div>
  <div class="cols">${V.tf==='done'?col('done','Done'):col('todo','To do')+col('doing','Doing')+(V.tf==='all'?col('done','Done'):'')}</div></section>`}
@@ -450,7 +500,7 @@ function vScen(){const sc=scen(),d=D(),me=meId();const cands=Object.values(S.can
   const bseg=SEGS.map(([k,l])=>[l,bk.filter(s=>s.seg===k).length]).filter(x=>x[1]);
   return `<div class="card"><h3><span class="dot" style="background:${cc(c._id)}"></span>${esc(c.name)}</h3><p class="mute small">${w?'Standing for '+w[1]:'Not placed in this scenario'} · ${bk.length} known backers${bseg.length?' ('+bseg.map(x=>x[1]+' '+x[0]).join(', ')+')':''}</p>
   ${ps?`<p class="small">${pbtn(ps.id,ps.n)} · ${segLabel(ps.seg)} ${esc(ps.sec||'')}${ps.r?' · '+esc(ps.r):''}</p><p>${cm.map(m=>`<button class="tag" data-act="opencom" data-id="${esc(m.c)}" style="border:0;cursor:pointer">${esc(comName(m.c))}${m.role?' · '+esc(m.role):''}</button>`).join('')||'<span class="mute small">No committees known</span>'}</p>`:''}
-  <div class="f"><label for="cl-${esc(c._id)}">Linked to the person</label><input type="text" id="cl-${esc(c._id)}" list="dl-people" value="${esc(ps?plabel(ps):'')}" placeholder="Type their name" data-ch="clink" data-c="${esc(c._id)}"></div>
+  <div class="f"><label for="cl-${esc(c._id)}">Linked to the person</label>${picker('cl-'+c._id,'clink',{attrs:`data-c="${esc(c._id)}"`,value:ps?ps.n:'',ph:'Type their name'})}</div>
   <div class="f"><label for="cn-${esc(c._id)}">Agenda, strengths, who backs them</label><textarea id="cn-${esc(c._id)}" data-keep data-ch="cnotes" data-c="${esc(c._id)}">${esc(c.notes||'')}</textarea></div>
   <details><summary class="small">Intel log · ${(d.rem['cd:'+c._id]||[]).length}</summary>${remarksBlock('cd:'+c._id,'What did you hear? Who said it, and when?')}</details>
   <p>${danger('cdel:'+c._id,'Remove candidate')}</p></div>`}).join('')||'<p class="mute">No rivals added.</p>'}</div></section>`}
@@ -537,14 +587,23 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='goto'){V.f={...blankF(),seg:b.dataset.seg||'',tier:'none'};V.n=100;location.hash='people';return}
  if(a==='clearf'){V.f=blankF();V.n=100;render();return}
  if(a==='more'){V.n+=100;render();return}
- if(a==='bulk'){const xs=filtered(),n=Math.min(xs.length,400);toast(`Assigning ${n} people...`);for(let i=0;i<n;i++){if(xs[i].st.own!==V.bulkOwn){await saveSt(xs[i].id,{own:V.bulkOwn||null});await wait(80)}}toast(`Assigned ${n} people to ${uname(V.bulkOwn)}.`);return}
+ if(a==='selclear'){V.sel.clear();render();return}
+ if(a==='pkpick'){const inp=document.getElementById(b.dataset.for);if(!inp)return;const pid=b.dataset.id;inp.dataset.sid=pid;inp.value=pid==='me'?'You ('+meName()+')':(d.byId[pid]?.n||'');delete inp.dataset.dirty;hidePk(inp);await onPick(inp.dataset.pick,pid,inp);return}
+ if(a==='mklink'){const f=$('#mk-from'),t=$('#mk-to'),from=pickedId(f,true),to=pickedId(t);if(!from||!to){toast('Pick both people from the suggestions.');return}if(to==='me'){toast('Pick a person to persuade, not yourself.');return}
+  if(await setVia(to,from)){toast(`${d.byId[to].n} is now linked to ${from==='me'?'you':d.byId[from].n}.`);for(const x of [t]){x.value='';delete x.dataset.sid;delete x.dataset.dirty}}return}
+ if(a==='mbulk'){const f=$('#mb-from'),from=pickedId(f,true),out=$('#mb-out');if(!from){toast('Pick the influencer from the suggestions first.');return}
+  const lines=$('#mb-list').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);if(!lines.length){toast('Paste at least one name or roll number.');return}
+  const miss=[];let ok=0;out.textContent='Linking…';for(const l of lines){const r=resolvePerson(l);if(!r.id||r.id===from){miss.push(`${l} (${r.why||'skipped'})`);continue}if(await setVia(r.id,from))ok++;else miss.push(l+' (would make a loop)');await wait(60)}
+  V.mbOut=`Linked ${ok} of ${lines.length}.`+(miss.length?' Not linked: '+miss.join(', ')+'. Add those one by one with "Link two people".':'');out.textContent=V.mbOut;const ta=$('#mb-list');ta.value=miss.map(x=>x.replace(/ \(.*$/,'')).join('\n');delete ta.dataset.dirty;return}
+ if(a==='coreadd'){const inp=$('#mc-add'),id2=pickedId(inp);if(!id2||id2==='me'){toast('Pick a person from the suggestions.');return}await saveSt(id2,{core:true,via:'me'});inp.value='';delete inp.dataset.sid;delete inp.dataset.dirty;toast(d.byId[id2].n+' added to the core group.');return}
+ if(a==='coreoff'){await saveSt(id,{core:false,via:null});return}
  if(a==='newcom'){const el=$('#nc-name'),nm=el.value.trim();if(!nm){toast('Name the committee first.');return}let cid=slug(nm);if(S.coms[cid])cid+='-'+Date.now().toString(36).slice(-3);el.value='';delete el.dataset.dirty;
   const ok=await put('coms/'+cid,{name:nm.slice(0,100),type:$('#nc-type').value,members:[],notes:''},false);if(ok){V.com=cid;render()}return}
- if(a==='madd'){const pe=$('#am-p'),sid=pmap[pe.value];if(!sid||sid==='me'){toast('Pick a name from the list.');return}const c=S.coms[V.com],ms=[...(c.members||[])];if(ms.some(m=>m.s===sid)){toast('Already a member.');return}
+ if(a==='madd'){const pe=$('#am-p'),sid=pickedId(pe);if(!sid||sid==='me'){toast('Pick a name from the list.');return}const c=S.coms[V.com],ms=[...(c.members||[])];if(ms.some(m=>m.s===sid)){toast('Already a member.');return}
   ms.push({s:sid,nm:d.byId[sid].n,role:$('#am-r').value.trim()||(d.byId[sid].y==1?'Junior member':'Senior member'),v:$('#am-v').value.trim()});['am-p','am-r','am-v'].forEach(k=>{const x=$('#'+k);x.value='';delete x.dataset.dirty});await setMembers(V.com,ms);return}
  if(a==='mdel'){const c=S.coms[V.com];await setMembers(V.com,(c.members||[]).filter((m,i)=>i!==+b.dataset.i));return}
  if(a==='mlink'){const c=S.coms[V.com],i=+b.dataset.i,ms=(c.members||[]).map(m=>({...m}));const sid=b.dataset.s;if(ms.some(m=>m.s===sid)){toast('That person is already a member.');return}ms[i].s=sid;delete ms[i].opts;delete ms[i].y;await setMembers(V.com,ms);toast('Linked.');return}
- if(a==='tadd'){const t=$('#tk-t').value.trim();if(!t){toast('Describe the task first.');return}const pv=$('#tk-p').value,pid=pmap[pv];
+ if(a==='tadd'){const t=$('#tk-t').value.trim();if(!t){toast('Describe the task first.');return}const pid=pickedId($('#tk-p'));
   await add('tasks',{t:t.slice(0,300),note:$('#tk-n').value.trim().slice(0,2000),own:$('#tk-o').value,due:$('#tk-d').value,p:pid&&pid!=='me'?pid:'',c:$('#tk-c').value,st:'todo',by:myUid||'',at:now()});['tk-t','tk-n','tk-p'].forEach(k=>{const x=$('#'+k);x.value='';delete x.dataset.dirty});$('#tk-d').value='';return}
  if(a==='tst'){await put('tasks/'+id,{st:b.dataset.s,upd:now()},true);return}
  if(a==='tf'){V.tf=b.dataset.k;render();return}
@@ -571,6 +630,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(kind==='cdel')await del('candidates/'+arg);
   if(kind==='tdel')await del('tasks/'+arg);
   if(kind==='comdel'){await del('coms/'+arg);V.com=null}
+  if(kind==='bulkgo'){const ids=[...V.sel].filter(x=>d.byId[x]);let n=0;toast(`Assigning ${ids.length} people…`);for(const x of ids){if(d.byId[x].st.own!==(V.bulkOwn||undefined)){await saveSt(x,{own:V.bulkOwn||null});await wait(60)}n++}V.sel.clear();toast(`Gave ${n} people to ${V.bulkOwn?uname(V.bulkOwn):'nobody (unassigned)'}.`)}
   if(kind==='mdrop'){const c=S.coms[arg];if(c)await setMembers(arg,(c.members||[]).filter((m,i)=>i!==+parts[2]))}
   render();return}
 });
@@ -579,6 +639,9 @@ document.addEventListener('change',async e=>{const el=e.target,c=el.dataset.ch;i
  if(c==='filter'){const k=el.id.slice(2);V.f[k]=el.value;V.n=100;render();return}
  if(c==='maphl'){V.mapHl=el.value;drawMap();return}
  if(c==='bulkown'){V.bulkOwn=el.value;return}
+ if(c==='rowown'){await saveSt(el.dataset.id,{own:el.value||null});toast(el.value?'Given to '+uname(el.value)+'.':'Unassigned.');return}
+ if(c==='selone'){if(el.checked)V.sel.add(el.dataset.id);else V.sel.delete(el.dataset.id);render();return}
+ if(c==='selall'){for(const s of filtered().slice(0,V.n)){if(el.checked)V.sel.add(s.id);else V.sel.delete(s.id)}render();return}
  if(c==='sup'){await saveSt(el.dataset.id,{sup:el.value===''?null:+el.value});return}
  if(c==='conf'){await saveSt(V.drawer,{conf:el.checked});return}
  if(c==='voted'){await markVoted(V.drawer,el.checked);return}
@@ -603,12 +666,24 @@ document.addEventListener('change',async e=>{const el=e.target,c=el.dataset.ch;i
  if(c==='date'){const ds=(S.config.dates||[]).map(x=>({...x}));ds[+el.dataset.i][el.dataset.k]=el.value;await put('meta/config',{dates:ds},true);return}
  if(c==='impfile'){const f=el.files&&el.files[0];if(!f)return;if(/\.xlsx?$/i.test(f.name)){toast('Save the sheet as CSV first, or paste the cells.');return}V.fileText=await f.text();V.imp=prepImport(V.fileText);render();return}
 });
+async function onPick(kind,pid,inp){const d=D();
+ if(kind==='via'){if(pid==='me'){await saveSt(V.drawer,{via:'me',core:false})}else await setVia(V.drawer,pid);return}
+ if(kind==='reach'){if(pid==='me'){toast('Pick a person.');return}if(await setVia(pid,V.drawer))toast(`${d.byId[pid].n} linked under ${d.byId[V.drawer].n}.`);inp.value='';delete inp.dataset.sid;return}
+ if(kind==='mlink'){const com=S.coms[V.com],ms=(com.members||[]).map(m=>({...m}));if(ms.some(m=>m.s===pid)){toast('That person is already a member.');return}const i=+inp.dataset.i;ms[i].s=pid;delete ms[i].opts;delete ms[i].y;await setMembers(V.com,ms);toast('Linked.');return}
+ if(kind==='clink'){if(pid==='me')return;await put('candidates/'+inp.dataset.c,{sid:pid},true);toast('Linked.');return}}
+document.addEventListener('mousedown',e=>{if(e.target.closest('.pk-opt'))e.preventDefault()});
+document.addEventListener('focusout',e=>{const el=e.target;if(el.classList&&el.classList.contains('pk-in'))setTimeout(()=>{if(document.activeElement!==el)hidePk(el)},150)});
 let qt;document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.keep!==undefined)el.dataset.dirty=1;
+ if(el.classList&&el.classList.contains('pk-in')){delete el.dataset.sid;showPk(el);return}
+ if(el.dataset&&el.dataset.in==='mapq'){V.mapQ=el.value;clearTimeout(qt);qt=setTimeout(drawMap,200);return}
  const k=el.dataset&&el.dataset.in;if(k==='q'){V.f.q=el.value;V.n=100;clearTimeout(qt);qt=setTimeout(render,200)}
  if(k==='comq'){V.comQ=el.value;clearTimeout(qt);qt=setTimeout(render,200)}
  if(k==='edq'){V.edq=el.value;clearTimeout(qt);qt=setTimeout(render,150)}
  if(el.type==='range'){const l=document.querySelector(`label[for="${el.id}"] b`);if(l)l.textContent=el.value+'%'}});
-document.addEventListener('keydown',async e=>{if(e.key==='Escape'&&V.drawer){V.drawer=null;renderDrawer()}
+document.addEventListener('keydown',async e=>{const el=e.target;
+ if(el.classList&&el.classList.contains('pk-in')){if(e.key==='Enter'){e.preventDefault();const first=el.parentElement.querySelector('.pk-opt');if(first)first.click()}else if(e.key==='Escape'){hidePk(el);e.stopPropagation();return}else if(e.key==='ArrowDown'){const first=el.parentElement.querySelector('.pk-opt');if(first){e.preventDefault();first.focus()}}return}
+ if(el.classList&&el.classList.contains('pk-opt')&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const sib=e.key==='ArrowDown'?el.nextElementSibling:el.previousElementSibling;if(sib)sib.focus();return}
+ if(e.key==='Escape'&&V.drawer){V.drawer=null;renderDrawer()}
  if(e.key==='Enter'&&e.target.id==='ed-q'){e.preventDefault();const q=V.edq.trim().toLowerCase();if(!q)return;const s=D().list.find(s=>String(s.n).toLowerCase().includes(q)||String(s.r||'').toLowerCase().includes(q));if(s&&!s.st.voted){await markVoted(s.id,true);V.edq='';e.target.value='';toast(s.n+' marked as voted.')}}});
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 function csv(){const d=D(),sc=scen(),q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
