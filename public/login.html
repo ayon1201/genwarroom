@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log in · GenSec war room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111015);--ink:light-dark(#17141d,#ece9f1);--mute:light-dark(#655f71,#a8a2b4);--line:light-dark(#e6e2ec,#2c2834);--panel:light-dark(#f6f4f9,#1b1922);--vi:light-dark(#4a2a8a,#b7a0f2);--onvi:light-dark(#fff,#16101f);--bad:#c33529}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--panel);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding:16px}
+main{width:min(400px,100%);background:var(--bg);border-radius:14px;padding:32px 28px;box-shadow:0 10px 40px rgb(0 0 0/.08)}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:22px}.ink{width:12px;height:34px;border-radius:6px;background:var(--vi)}
+h1{font:800 24px/1.1 Archivo,Inter,sans-serif;margin:0}p{margin:4px 0 0;color:var(--mute);font-size:14px}
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
+input{width:100%;font:inherit;font-size:16px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button{width:100%;margin-top:20px;min-height:48px;border:0;border-radius:8px;background:var(--vi);color:var(--onvi);font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--vi);outline-offset:2px}
+#err{color:var(--bad);font-size:14px;min-height:20px;margin-top:12px}
+</style></head><body>
+<main>
+ <div class="brand"><span class="ink" aria-hidden="true"></span><div><h1>GenSec war room</h1><p>Campaign team sign-in</p></div></div>
+ <form id="f" novalidate>
+  <label for="u">Username</label><input id="u" name="username" autocomplete="username" autocapitalize="none" required>
+  <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+  <button id="b" type="submit">Log in</button>
+  <div id="err" role="alert"></div>
+ </form>
+ <p>No account? Ask the campaign admin to create one for you.</p>
+</main>
+<script>
+{
+const f=document.getElementById('f'),b=document.getElementById('b'),err=document.getElementById('err');
+f.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';b.disabled=true;b.textContent='Logging in…';
+ try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json','X-GS':'1'},credentials:'same-origin',body:JSON.stringify({username:f.username.value.trim(),password:f.password.value})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Could not log in.');location.href='/'}
+ catch(x){err.textContent=x.message==='Failed to fetch'?'Cannot reach the server.':x.message;b.disabled=false;b.textContent='Log in';f.password.select()}});
+}
+</script>
+</body></html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account · GenSec war room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111015);--ink:light-dark(#17141d,#ece9f1);--mute:light-dark(#655f71,#a8a2b4);--line:light-dark(#e6e2ec,#2c2834);--panel:light-dark(#f6f4f9,#1b1922);--vi:light-dark(#4a2a8a,#b7a0f2);--vi2:light-dark(#efe9fb,#2a2140);--onvi:light-dark(#fff,#16101f);--bad:#c33529;--good:#178048}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}h1{font-size:21px;font-weight:800}h2{font-size:clamp(22px,3vw,30px);font-weight:800;margin-bottom:8px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:12px;align-items:center}.ink{width:12px;height:32px;border-radius:6px;background:var(--vi)}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1100px;margin:0 auto}
+.card{background:var(--panel);border-radius:12px;padding:18px;margin-bottom:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+td input,td select{min-height:36px;font-size:14px;padding:4px 6px}
+button,.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:inherit;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.pri{background:var(--vi);color:var(--onvi);border-color:var(--vi)}.sm{min-height:34px;padding:4px 10px;font-size:14px}.warn{background:var(--bad);color:#fff;border-color:var(--bad)}
+:focus-visible{outline:3px solid var(--vi);outline-offset:2px}
+.inl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}.mute{color:var(--mute)}.small{font-size:14px}
+.msg{font-size:14px;min-height:20px;margin-top:8px}.msg.ok{color:var(--good)}.msg.bad{color:var(--bad)}
+.secret{font:600 18px ui-monospace,Menlo,monospace;background:var(--vi2);color:var(--vi);padding:10px 12px;border-radius:8px;margin-top:10px;overflow-wrap:anywhere}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--vi2);color:var(--vi);font-weight:600}
+</style></head><body>
+<header class="top"><div class="brand"><span class="ink" aria-hidden="true"></span><div><h1>GenSec war room</h1><p class="mute small" id="who" style="margin:0">Account</p></div></div>
+<div class="inl"><a class="btn" href="/">Back to the dashboard</a><button id="logout" type="button">Log out</button></div></header>
+<main class="band">
+ <div class="grid">
+  <section class="card"><h2>Change your password</h2>
+   <form id="pw"><label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password" required>
+   <label for="nw">New password (at least 8 characters)</label><input id="nw" type="password" autocomplete="new-password" required minlength="8">
+   <label for="nw2">New password again</label><input id="nw2" type="password" autocomplete="new-password" required>
+   <p style="margin-top:14px"><button class="pri" type="submit">Change password</button></p><div class="msg" id="pwmsg" role="status"></div></form></section>
+  <section class="card" id="newcard" hidden><h2>Add a teammate</h2>
+   <form id="nu"><label for="nu-name">Full name</label><input id="nu-name" required maxlength="80">
+   <label for="nu-user">Username</label><input id="nu-user" required autocapitalize="none" placeholder="e.g. riya.s or b26125">
+   <label for="nu-role">Access</label><select id="nu-role"><option value="editor">Editor: can view and change everything</option><option value="viewer">Viewer: can only look</option><option value="admin">Admin: editor, plus manages accounts</option></select>
+   <label for="nu-pass">Starting password</label><div class="inl"><input id="nu-pass" style="flex:1" required minlength="8" autocomplete="off"><button type="button" class="sm" id="gen">Generate</button></div>
+   <p style="margin-top:14px"><button class="pri" type="submit">Create account</button></p><div class="msg" id="numsg" role="status"></div><div id="nuout"></div></form></section>
+ </div>
+ <section class="card" id="userscard" hidden><h2>Team accounts</h2><p class="mute small">Send each teammate their username and starting password privately, and ask them to change the password after their first log-in. Disabling an account logs that person out at once.</p>
+  <div class="scroll"><table><thead><tr><th>Name</th><th>Username</th><th>Access</th><th>Last log-in</th><th></th></tr></thead><tbody id="users"></tbody></table></div><div class="msg" id="umsg" role="status"></div></section>
+ <section class="card" id="backcard" hidden><h2>Backups</h2><p class="mute small">Download everything the team has entered (stances, committees, remarks, tasks) as one file. Keep backups somewhere private; they contain your notes on classmates.</p>
+  <div class="inl"><a class="btn pri" href="/api/admin/export" download>Download a backup</a><label class="btn" for="imp" style="margin:0;color:var(--ink)">Restore from a backup…</label><input type="file" id="imp" accept=".json,application/json" hidden></div><div class="msg" id="bmsg" role="status"></div></section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const H={'Content-Type':'application/json','X-GS':'1'};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(url,opts={}){const r=await fetch(url,{credentials:'same-origin',...opts});if(r.status===401){location.href='/login';throw new Error('Please log in.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');return j}
+const say=(el,t,ok)=>{el.textContent=t;el.className='msg '+(ok?'ok':'bad')};
+const genPw=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';const b=crypto.getRandomValues(new Uint8Array(12));return Array.from(b,x=>a[x%a.length]).join('')};
+let me=null,confirmKey=null;
+$('#logout').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',headers:H,body:'{}'})}catch(e){}location.href='/login'});
+$('#pw').addEventListener('submit',async e=>{e.preventDefault();const m=$('#pwmsg');if($('#nw').value!==$('#nw2').value)return say(m,'The two new passwords do not match.');
+ try{await api('/api/me/password',{method:'POST',headers:H,body:JSON.stringify({current:$('#cur').value,next:$('#nw').value})});e.target.reset();say(m,'Password changed. Other devices have been logged out.',true)}catch(x){say(m,x.message)}});
+$('#gen').addEventListener('click',()=>{$('#nu-pass').value=genPw()});
+$('#nu').addEventListener('submit',async e=>{e.preventDefault();const m=$('#numsg'),out=$('#nuout');out.textContent='';
+ const body={name:$('#nu-name').value.trim(),username:$('#nu-user').value.trim(),role:$('#nu-role').value,password:$('#nu-pass').value};
+ try{await api('/api/admin/users',{method:'POST',headers:H,body:JSON.stringify(body)});say(m,'Account created. Send these details to '+body.name+' privately:',true);
+  const d=document.createElement('div');d.className='secret';d.textContent=`Username: ${body.username}   Password: ${body.password}`;out.append(d);e.target.reset();loadUsers()}catch(x){say(m,x.message)}});
+async function loadUsers(){const r=await api('/api/admin/users');const tb=$('#users');
+ tb.innerHTML=r.users.map(u=>`<tr data-id="${esc(u.id)}"><td><input value="${esc(u.name)}" data-f="name" aria-label="Name"></td><td>${esc(u.username)}${u.id===me.id?' <span class="tag">you</span>':''}${u.disabled?' <span class="tag">disabled</span>':''}</td>
+ <td><select data-f="role" aria-label="Access">${['admin','editor','viewer'].map(x=>`<option${x===u.role?' selected':''}>${x}</option>`).join('')}</select></td><td class="small mute">${u.last_login?esc(u.last_login.slice(0,10)):'Never'}</td>
+ <td><div class="inl">${u.id===me.id?'':`<button class="sm" data-a="reset">Reset password</button><button class="sm" data-a="toggle">${u.disabled?'Enable':'Disable'}</button><button class="sm${confirmKey===u.id?' warn':''}" data-a="del">${confirmKey===u.id?'Click again to delete':'Delete'}</button>`}</div></td></tr>`).join('')}
+$('#users').addEventListener('change',async e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;try{await api('/api/admin/users/'+tr.dataset.id,{method:'PATCH',headers:H,body:JSON.stringify({[f]:e.target.value})});say($('#umsg'),'Saved.',true)}catch(x){say($('#umsg'),x.message);loadUsers()}});
+$('#users').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const tr=b.closest('tr'),id=tr.dataset.id,a=b.dataset.a,m=$('#umsg');
+ try{if(a==='reset'){const pw=genPw();await api('/api/admin/users/'+id,{method:'PATCH',headers:H,body:JSON.stringify({password:pw})});say(m,`New password for ${tr.querySelector('input').value}: ${pw} (send it privately; they have been logged out)`,true)}
+  if(a==='toggle'){await api('/api/admin/users/'+id,{method:'PATCH',headers:H,body:JSON.stringify({disabled:b.textContent==='Disable'})});say(m,'Saved.',true)}
+  if(a==='del'){if(confirmKey!==id){confirmKey=id;return loadUsers()}confirmKey=null;await api('/api/admin/users/'+id,{method:'DELETE',headers:H});say(m,'Account deleted.',true)}
+  loadUsers()}catch(x){say(m,x.message)}});
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0],m=$('#bmsg');if(!f)return;try{const j=JSON.parse(await f.text());const r=await api('/api/admin/import',{method:'POST',headers:H,body:JSON.stringify({docs:j.docs})});say(m,`Restored ${r.imported} records. Existing records with the same id were replaced.`,true)}catch(x){say(m,x.message)}e.target.value=''});
+(async()=>{try{me=(await api('/api/me')).user;$('#who').textContent=`Signed in as ${me.name} (${me.username}) · ${me.role}`;
+ if(me.role==='admin'){$('#newcard').hidden=false;$('#userscard').hidden=false;$('#backcard').hidden=false;loadUsers()}}catch(x){}})();
+}
+</script>
+</body></html>

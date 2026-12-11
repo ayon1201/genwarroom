@@ -1,0 +1,2628 @@
+{
+"meta/config": {
+"dates": [
+{
+"d": "2027-01-02",
+"l": "Nominations close"
+}
+],
+"electorate": 1185,
+"lean": 70,
+"me": "ashish",
+"official": "s1",
+"turnout": {
+"Y1": 75,
+"Y2": 65
+}
+},
+"candidates/ashish": {
+"name": "Ashish Jha",
+"notes": "",
+"sid": "s-B26125"
+},
+"candidates/krishna": {
+"name": "Krishna Dixit",
+"notes": "",
+"sid": "s-B26142"
+},
+"candidates/saksham": {
+"name": "Saksham Jain",
+"notes": "",
+"sid": "s-B26046"
+},
+"candidates/jaishree": {
+"name": "Jaishree Rathore",
+"notes": "",
+"sid": "s-H26081"
+},
+"candidates/harika": {
+"name": "Harika Jindal",
+"notes": "",
+"sid": "s-B26086"
+},
+"candidates/aditya-singh-tomar": {
+"name": "Aditya Singh Tomar",
+"notes": ""
+},
+"scenarios/s1": {
+"at": "2026-12-02T04:35:00Z",
+"name": "Base case: Ashish for GenSec",
+"slots": {
+"gs": [
+"ashish",
+"krishna"
+],
+"es": [
+"jaishree"
+],
+"is": [
+"saksham"
+],
+"as": [
+"aditya-singh-tomar",
+"harika"
+]
+}
+},
+"state/s-B26125": {
+"sup": 2
+},
+"coms/sac": {
+"name": "Student Affairs Council (SAC)",
+"type": "Council",
+"members": [
+{
+"nm": "Vanshika Gupta",
+"role": "General Secretary",
+"s": "s-B25106"
+},
+{
+"nm": "Vinay Choudhary",
+"role": "Academic Secretary",
+"s": "s-B25215"
+},
+{
+"nm": "Ayush Mittal",
+"role": "External Secretary",
+"s": "s-B25121"
+},
+{
+"nm": "Devraj Singh",
+"role": "Internal Secretary",
+"s": "s-B25069"
+},
+{
+"nm": "Abhilash Singh",
+"role": "Placement Secretary",
+"s": "s-H25121"
+},
+{
+"nm": "Saksham Jain",
+"role": "Junior SAC",
+"s": "s-B26046"
+},
+{
+"nm": "Krishna Dixit",
+"role": "Junior SAC",
+"s": "s-B26142"
+},
+{
+"nm": "Jaishree Rathore",
+"role": "Junior SAC",
+"s": "s-H26081"
+}
+],
+"notes": ""
+},
+"coms/acadcom": {
+"name": "Academic Committee (AcadCom)",
+"type": "Council",
+"members": [
+{
+"nm": "Aditya Vikram Singh",
+"role": "Junior member",
+"s": "s-B26008"
+},
+{
+"nm": "Utkarsh Jain",
+"role": "Junior member",
+"s": "s-B26056"
+},
+{
+"nm": "Anupam Singh Tomar",
+"role": "Junior member",
+"s": "s-B26067"
+},
+{
+"nm": "Harika Jindal",
+"role": "Junior member",
+"s": "s-B26086"
+},
+{
+"nm": "Ashishkumar Jha",
+"role": "Junior member",
+"s": "s-B26125"
+},
+{
+"nm": "Chaprala Sanjay",
+"role": "Junior member",
+"s": "s-B26128"
+},
+{
+"nm": "Maleika Hussain",
+"role": "Junior member",
+"s": "s-B26193"
+},
+{
+"nm": "Shivam Naik",
+"role": "Junior member",
+"s": "s-B26213"
+},
+{
+"nm": "Adya Singh",
+"role": "Junior member",
+"s": "s-H26004"
+},
+{
+"nm": "Aishiki Sen",
+"role": "Junior member",
+"s": "s-H26005"
+},
+{
+"nm": "Avantika Tewari",
+"role": "Junior member",
+"s": "s-H26072"
+},
+{
+"nm": "Ishita Verma",
+"role": "Junior member",
+"s": "s-H26080"
+},
+{
+"nm": "Akshat Bhatnagar",
+"role": "Junior member",
+"s": "s-H26125"
+},
+{
+"nm": "Shambhavi Srivastava",
+"role": "Junior member",
+"s": "s-H26164"
+},
+{
+"nm": "Avnish Tiwari",
+"role": "Junior member",
+"s": "s-B26317"
+},
+{
+"nm": "Pavithra Boopalan",
+"role": "Junior member",
+"s": "s-B26335"
+},
+{
+"nm": "Smarika Singh",
+"role": "Junior member",
+"s": "s-B26410"
+},
+{
+"nm": "M Sai Haripriya",
+"role": "Junior member",
+"s": "s-B26390"
+},
+{
+"nm": "Nishant Shah",
+"role": "Junior member",
+"s": "s-B26452"
+},
+{
+"nm": "Prasannah Seshagiri",
+"role": "Junior member",
+"s": "s-B26454"
+}
+],
+"notes": ""
+},
+"coms/placecom": {
+"name": "Placement Committee (PlaceCom)",
+"type": "Council",
+"members": [
+{
+"nm": "B26006",
+"role": "Junior executive member",
+"s": "s-B26006"
+},
+{
+"nm": "B26373",
+"role": "Junior executive member",
+"s": "s-B26373"
+},
+{
+"nm": "B26314",
+"role": "Junior executive member",
+"s": "s-B26314"
+},
+{
+"nm": "H26014",
+"role": "Junior executive member",
+"s": "s-H26014"
+},
+{
+"nm": "B26438",
+"role": "Junior executive member",
+"s": "s-B26438"
+},
+{
+"nm": "B26131",
+"role": "Junior executive member",
+"s": "s-B26131"
+},
+{
+"nm": "B26134",
+"role": "Junior executive member",
+"s": "s-B26134"
+},
+{
+"nm": "B26083",
+"role": "Junior executive member",
+"s": "s-B26083"
+},
+{
+"nm": "B26442",
+"role": "Junior executive member",
+"s": "s-B26442"
+},
+{
+"nm": "B26087",
+"role": "Junior executive member",
+"s": "s-B26087"
+},
+{
+"nm": "H26082",
+"role": "Junior executive member",
+"s": "s-H26082"
+},
+{
+"nm": "H26086",
+"role": "Junior executive member",
+"s": "s-H26086"
+},
+{
+"nm": "B26153",
+"role": "Junior executive member",
+"s": "s-B26153"
+},
+{
+"nm": "B26400",
+"role": "Junior executive member",
+"s": "s-B26400"
+},
+{
+"nm": "H26040",
+"role": "Junior executive member",
+"s": "s-H26040"
+},
+{
+"nm": "H26041",
+"role": "Junior executive member",
+"s": "s-H26041"
+},
+{
+"nm": "B26158",
+"role": "Junior executive member",
+"s": "s-B26158"
+},
+{
+"nm": "H26057",
+"role": "Junior executive member",
+"s": "s-H26057"
+},
+{
+"nm": "B26477",
+"role": "Junior executive member",
+"s": "s-B26477"
+}
+],
+"notes": ""
+},
+"coms/ev": {
+"name": "Ensemble Valhalla (EV)",
+"type": "Independent cohort",
+"members": [
+{
+"nm": "Aayushi Rana",
+"role": "Convenor",
+"y": 2,
+"opts": [
+"s-B25163",
+"s-B25441"
+]
+},
+{
+"nm": "Vaibhav Agarwal",
+"role": "Convenor",
+"s": "s-H25057"
+},
+{
+"nm": "Ekansh Dalmia",
+"role": "Treasurer",
+"s": "s-H25143"
+},
+{
+"nm": "Richa Priti",
+"role": "Treasurer",
+"s": "s-B25090"
+},
+{
+"nm": "Pukhraj",
+"role": "Senior member",
+"s": "s-B25034"
+},
+{
+"nm": "Vanshaj",
+"role": "Senior member",
+"s": "s-B25050"
+},
+{
+"nm": "Srijal",
+"role": "Senior member",
+"s": "s-H25174"
+},
+{
+"nm": "Abhipsa",
+"role": "Senior member",
+"s": "s-B25003"
+},
+{
+"nm": "Advika",
+"role": "Senior member",
+"s": "s-H25065"
+},
+{
+"nm": "Rajat",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25410",
+"s-H25102"
+]
+},
+{
+"nm": "Shireen",
+"role": "Senior member",
+"s": "s-B25153"
+},
+{
+"nm": "Mehar",
+"role": "Senior member",
+"s": "s-H25094"
+},
+{
+"nm": "Mrigshira",
+"role": "Senior member",
+"s": "s-H25034"
+},
+{
+"nm": "Rohan",
+"role": "Senior member",
+"s": "s-B25093"
+},
+{
+"nm": "Ayush",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25012",
+"s-B25065",
+"s-B25121",
+"s-B25173",
+"s-B25174",
+"s-B25400",
+"s-B25448",
+"s-H25015"
+]
+},
+{
+"nm": "Vidushi",
+"role": "Senior member",
+"s": "s-H25179"
+},
+{
+"nm": "Shreya",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25044",
+"s-B25207",
+"s-B25317",
+"s-B25338",
+"s-H25047",
+"s-H25048",
+"s-H25107",
+"s-H25169"
+]
+},
+{
+"nm": "Shreyashi",
+"role": "Senior member",
+"s": "s-H25108"
+},
+{
+"nm": "Bhavika",
+"role": "Senior member",
+"s": "s-H25016"
+}
+],
+"notes": ""
+},
+"coms/axiom": {
+"name": "AXIOM (Operations)",
+"type": "Co-curricular",
+"members": [
+{
+"nm": "Mrunmayi Patwardhan",
+"role": "Secretary",
+"s": "s-B25136"
+},
+{
+"nm": "Akshat Karnani",
+"role": "Treasurer",
+"s": "s-B25168"
+},
+{
+"nm": "Sresth Tosniwal",
+"role": "Senior member",
+"s": "s-B25155"
+},
+{
+"nm": "Aayush Shukla",
+"role": "Senior member",
+"s": "s-B25110"
+},
+{
+"nm": "Divya Singh",
+"role": "Senior member",
+"s": "s-B25176"
+},
+{
+"nm": "Aryamon Mishra",
+"role": "Senior member",
+"s": "s-B25011"
+},
+{
+"nm": "Shresthy Gupta",
+"role": "Senior member",
+"s": "s-BL25013"
+},
+{
+"nm": "Amlan Kumar Parhi",
+"role": "Senior member",
+"s": "s-BL25011"
+},
+{
+"nm": "Lekhanshi Khandelwal",
+"role": "Senior member",
+"s": "s-B25186"
+},
+{
+"nm": "Prabhansh Singh",
+"role": "Senior member",
+"s": "s-B25193"
+},
+{
+"nm": "Vatsala Aggarwal",
+"role": "Senior member",
+"s": "s-B25214"
+},
+{
+"nm": "Vanshit Kapoor",
+"role": "Senior member",
+"s": "s-BL25010"
+},
+{
+"nm": "Mallika Seth",
+"role": "Senior member",
+"s": "s-H25033"
+}
+],
+"notes": ""
+},
+"coms/cppr": {
+"name": "CPPR (Public Policy)",
+"type": "Co-curricular",
+"members": [
+{
+"nm": "Ashok Konala",
+"role": "Contact",
+"s": "s-B25184"
+},
+{
+"nm": "Ayush Mishra",
+"role": "Contact",
+"s": "s-B25065"
+},
+{
+"nm": "Ananya Mishra",
+"role": "Senior member",
+"s": "s-B25007"
+},
+{
+"nm": "Anshul Mitra",
+"role": "Senior member",
+"s": "s-H25072"
+},
+{
+"nm": "Chaitanya",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25013",
+"s-B25067",
+"s-B25347"
+]
+},
+{
+"nm": "Geetanjali",
+"role": "Senior member",
+"y": 2
+},
+{
+"nm": "Isheeka Mitra",
+"role": "Senior member",
+"s": "s-H25026"
+},
+{
+"nm": "Megha Agarwal",
+"role": "Senior member",
+"s": "s-B25025"
+},
+{
+"nm": "Pehal Sharma",
+"role": "Senior member",
+"s": "s-H25161"
+},
+{
+"nm": "Sunjeevan",
+"role": "Senior member",
+"s": "s-B25190"
+}
+],
+"notes": ""
+},
+"coms/crux": {
+"name": "CRUX (Consulting)",
+"type": "Co-curricular",
+"members": [
+{
+"nm": "Ramanjeet Singh",
+"role": "Secretary",
+"s": "s-B25035"
+},
+{
+"nm": "Harshit Bhalla",
+"role": "Treasurer",
+"s": "s-B25127"
+},
+{
+"nm": "Aishwarya Abrol",
+"role": "Senior member",
+"s": "s-H25006"
+},
+{
+"nm": "Vanshika Anand",
+"role": "Senior member",
+"s": "s-B25051"
+},
+{
+"nm": "Manvi Kaushik",
+"role": "Senior member",
+"s": "s-B25188"
+},
+{
+"nm": "Lavanya Bansal",
+"role": "Senior member",
+"s": "s-B25133"
+},
+{
+"nm": "Sanjana Rastogi",
+"role": "Senior member",
+"s": "s-B25096"
+},
+{
+"nm": "Suvanshi Agarwal",
+"role": "Senior member",
+"s": "s-B25210"
+},
+{
+"nm": "Tanmay Agarwal",
+"role": "Senior member",
+"s": "s-H25056"
+},
+{
+"nm": "Sanyam Jain",
+"role": "Senior member",
+"s": "s-B25041"
+},
+{
+"nm": "Anushka Bhardwaj",
+"role": "Senior member",
+"s": "s-B25009"
+}
+],
+"notes": ""
+},
+"coms/darvix": {
+"name": "DARVIX (Analytics)",
+"type": "Co-curricular",
+"members": [
+{
+"nm": "Kanishka Singh",
+"role": "Secretary",
+"s": "s-B25022"
+},
+{
+"nm": "Akshat Sadat",
+"role": "Treasurer",
+"s": "s-H25007"
+},
+{
+"nm": "Surya",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25157",
+"s-B25209"
+]
+},
+{
+"nm": "Indranil",
+"role": "Senior member",
+"s": "s-B25129"
+},
+{
+"nm": "Nikhil",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25028",
+"s-B25471"
+]
+},
+{
+"nm": "Harsh",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25018",
+"s-BL25003"
+]
+},
+{
+"nm": "Sayan",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25098",
+"s-B25152"
+]
+},
+{
+"nm": "Priya",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25033",
+"s-B25360"
+]
+},
+{
+"nm": "Ishita",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25130",
+"s-B25385",
+"s-B25469",
+"s-H25027"
+]
+},
+{
+"nm": "Kanan",
+"role": "Senior member",
+"s": "s-H25089"
+}
+],
+"notes": ""
+},
+"coms/ecell": {
+"name": "E-Cell",
+"type": "Co-curricular",
+"members": [
+{
+"nm": "Suraj Sunkara",
+"role": "Joint Secretary",
+"s": "s-B25102"
+},
+{
+"nm": "Sanskar Jain",
+"role": "Treasurer",
+"s": "s-B25203"
+},
+{
+"nm": "Shreya",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25044",
+"s-B25207",
+"s-B25317",
+"s-B25338",
+"s-H25047",
+"s-H25048",
+"s-H25107",
+"s-H25169"
+]
+},
+{
+"nm": "Malika",
+"role": "Senior member",
+"s": "s-B25135"
+},
+{
+"nm": "Chaitanya",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25013",
+"s-B25067",
+"s-B25347"
+]
+},
+{
+"nm": "Jatin",
+"role": "Senior member",
+"s": "s-H25088"
+},
+{
+"nm": "Eeshita",
+"role": "Senior member",
+"s": "s-B25016"
+},
+{
+"nm": "Anwesha",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25171",
+"s-H25013"
+]
+},
+{
+"nm": "Reet",
+"role": "Senior member",
+"s": "s-B25036"
+},
+{
+"nm": "Nimish",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25085",
+"s-B25139",
+"s-B25367"
+]
+},
+{
+"nm": "Saachi",
+"role": "Senior member",
+"s": "s-B25095"
+}
+],
+"notes": ""
+},
+"coms/finax": {
+"name": "FINAX (Finance)",
+"type": "Co-curricular",
+"members": [
+{
+"nm": "Amol Aggarwal",
+"role": "Contact",
+"s": "s-H25128"
+},
+{
+"nm": "Antra Kashyap",
+"role": "Contact",
+"s": "s-B25118"
+},
+{
+"nm": "Aryan Desai",
+"role": "Senior member",
+"s": "s-B25064"
+},
+{
+"nm": "Naman Agarwal",
+"role": "Senior member",
+"s": "s-B25137"
+},
+{
+"nm": "Abhijith Srihari",
+"role": "Senior member",
+"s": "s-B25057"
+},
+{
+"nm": "Rishabh Jadhav",
+"role": "Senior member",
+"s": "s-B25092"
+},
+{
+"nm": "Suyash Ranjan",
+"role": "Senior member",
+"s": "s-B25103"
+},
+{
+"nm": "Sanskriti Shah",
+"role": "Senior member",
+"s": "s-B25040"
+},
+{
+"nm": "Saniya Bangia",
+"role": "Senior member",
+"s": "s-B25039"
+},
+{
+"nm": "Anushree Gogia",
+"role": "Senior member",
+"s": "s-B25119"
+},
+{
+"nm": "Disha Bidani",
+"role": "Senior member",
+"s": "s-B25124"
+},
+{
+"nm": "Pallavi Gupta",
+"role": "Senior member",
+"y": 2
+}
+],
+"notes": ""
+},
+"coms/firex": {
+"name": "FIRE@X (Industrial Relations)",
+"type": "Co-curricular",
+"members": [
+{
+"nm": "Priyanka Biswas",
+"role": "Secretary",
+"s": "s-H25041"
+},
+{
+"nm": "Niharika Agarwal",
+"role": "Treasurer",
+"s": "s-H25037"
+},
+{
+"nm": "Eesha Goyal",
+"role": "Senior member",
+"s": "s-H25083"
+},
+{
+"nm": "Narayani Jha",
+"role": "Senior member",
+"s": "s-H25036"
+},
+{
+"nm": "Nehal Jajodia",
+"role": "Senior member",
+"s": "s-H25159"
+},
+{
+"nm": "Sidhanth Francis",
+"role": "Senior member",
+"s": "s-H25050"
+},
+{
+"nm": "Swastika Thakur",
+"role": "Senior member",
+"s": "s-H25055"
+},
+{
+"nm": "Adityaraj Debnath",
+"role": "Senior member",
+"s": "s-H25125"
+},
+{
+"nm": "Apurva Shaligram",
+"role": "Senior member",
+"s": "s-H25134"
+},
+{
+"nm": "Arunima Nahar",
+"role": "Senior member",
+"s": "s-H25014"
+}
+],
+"notes": ""
+},
+"coms/maxi": {
+"name": "MAXI (Marketing)",
+"type": "Co-curricular",
+"members": [
+{
+"nm": "Sattrajit Mukherjee",
+"role": "Secretary",
+"s": "s-B25097"
+},
+{
+"nm": "Aditi Bornare",
+"role": "Treasurer",
+"s": "s-B25113"
+},
+{
+"nm": "Subham Chakraborty",
+"role": "Senior member",
+"s": "s-B25208"
+},
+{
+"nm": "Kushagra Motiani",
+"role": "Senior member",
+"s": "s-B25023"
+},
+{
+"nm": "Ayush Agarwal",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25400",
+"s-H25076"
+]
+},
+{
+"nm": "Pratyush Raj Singh",
+"role": "Senior member",
+"s": "s-B25087"
+},
+{
+"nm": "Aditya Keshari",
+"role": "Senior member",
+"s": "s-B25005"
+},
+{
+"nm": "Prabhat Namdharani",
+"role": "Senior member",
+"s": "s-B25031"
+},
+{
+"nm": "Dev Vora",
+"role": "Senior member",
+"s": "s-B25014"
+},
+{
+"nm": "Riya Sharma",
+"role": "Senior member",
+"s": "s-B25038"
+},
+{
+"nm": "Nishtha Kaushik",
+"role": "Senior member",
+"s": "s-H25097"
+},
+{
+"nm": "Kaamana Sahu",
+"role": "Senior member",
+"s": "s-B25183"
+},
+{
+"nm": "Harshita Arora",
+"role": "Senior member",
+"s": "s-B25128"
+},
+{
+"nm": "Aastha",
+"role": "Junior member",
+"v": "Spons",
+"y": 1,
+"opts": [
+"s-B26004",
+"s-B26171",
+"s-B26003"
+]
+},
+{
+"nm": "Arundhati",
+"role": "Junior member",
+"v": "Cremax",
+"s": "s-H26010"
+},
+{
+"nm": "Navjeet",
+"role": "Junior member",
+"v": "PR",
+"s": "s-B26144"
+},
+{
+"nm": "Vaasav",
+"role": "Junior member",
+"v": "RAW",
+"s": "s-B26223"
+},
+{
+"nm": "Yashovardhan",
+"role": "Junior member",
+"v": "PR",
+"s": "s-H26120"
+},
+{
+"nm": "Tanvir",
+"role": "Junior member",
+"v": "Spons",
+"s": "s-H26173"
+},
+{
+"nm": "Shwetha",
+"role": "Junior member",
+"v": "PR",
+"s": "s-B26161"
+},
+{
+"nm": "Sai Pallavi",
+"role": "Junior member",
+"v": "RAW",
+"s": "s-B26135"
+},
+{
+"nm": "Daniel",
+"role": "Junior member",
+"v": "Cremax",
+"s": "s-H26134"
+},
+{
+"nm": "Avani",
+"role": "Junior member",
+"v": "Cremax",
+"s": "s-H26012"
+},
+{
+"nm": "Pratyush",
+"role": "Junior member",
+"v": "Spons",
+"s": "s-B26150"
+},
+{
+"nm": "Pragyan",
+"role": "Junior member",
+"v": "Spons",
+"s": "s-B26038"
+}
+],
+"notes": ""
+},
+"coms/prometheus": {
+"name": "Prometheus (Product)",
+"type": "Co-curricular",
+"members": [
+{
+"nm": "Shreya Shukla",
+"role": "Secretary",
+"s": "s-H25169"
+},
+{
+"nm": "Hrishi Raaj Singh Chauhan",
+"role": "Treasurer",
+"s": "s-B25019"
+},
+{
+"nm": "Shashwat",
+"role": "Senior member",
+"s": "s-B25043"
+},
+{
+"nm": "Vanshika",
+"role": "Senior member",
+"s": "s-B25356"
+},
+{
+"nm": "Saksham",
+"role": "Senior member",
+"s": "s-H25103"
+},
+{
+"nm": "Anjani",
+"role": "Senior member",
+"s": "s-B25150"
+},
+{
+"nm": "Ayushi",
+"role": "Senior member",
+"y": 2
+},
+{
+"nm": "Gulsheet",
+"role": "Senior member",
+"s": "s-H25084"
+},
+{
+"nm": "Aarti",
+"role": "Senior member",
+"s": "s-B25001"
+},
+{
+"nm": "Varun",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25052",
+"s-B25107"
+]
+},
+{
+"nm": "Vanchhita",
+"role": "Senior member",
+"s": "s-B25213"
+},
+{
+"nm": "Kunal",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25132",
+"s-B25185",
+"s-B25386"
+]
+}
+],
+"notes": ""
+},
+"coms/sapphire": {
+"name": "SAPPHIRE (HR)",
+"type": "Co-curricular",
+"members": [
+{
+"nm": "Anya Deorari",
+"role": "Secretary",
+"s": "s-H25074"
+},
+{
+"nm": "Hrishita Anand",
+"role": "Treasurer",
+"s": "s-H25148"
+},
+{
+"nm": "Simran Gill",
+"role": "Senior member",
+"s": "s-H25051"
+},
+{
+"nm": "Anmol Jha",
+"role": "Senior member",
+"s": "s-H25012"
+},
+{
+"nm": "Surjo Seth",
+"role": "Senior member",
+"s": "s-H25176"
+},
+{
+"nm": "Charvi Rajpal",
+"role": "Senior member",
+"s": "s-H25017"
+},
+{
+"nm": "Ayush Patil",
+"role": "Senior member",
+"s": "s-H25136"
+},
+{
+"nm": "Karthika Suresh",
+"role": "Senior member",
+"s": "s-H25152"
+},
+{
+"nm": "Kritika Bora",
+"role": "Senior member",
+"s": "s-H25032"
+},
+{
+"nm": "Yashika",
+"role": "Senior member",
+"s": "s-H25181"
+},
+{
+"nm": "Kriti Nyati",
+"role": "Senior member",
+"s": "s-H25091"
+},
+{
+"nm": "Vanshika Rustagi",
+"role": "Senior member",
+"s": "s-H25178"
+}
+],
+"notes": ""
+},
+"coms/sif": {
+"name": "SIF (Student Investment Fund)",
+"type": "Co-curricular",
+"members": [
+{
+"nm": "Anish Lodha",
+"role": "CIO",
+"s": "s-B25062"
+},
+{
+"nm": "Surya Kaushik",
+"role": "Treasurer",
+"s": "s-B25209"
+},
+{
+"nm": "Rishab Ram",
+"role": "Head of Ops",
+"s": "s-B25091"
+},
+{
+"nm": "Shubham Jha",
+"role": "Senior member",
+"s": "s-B25045"
+},
+{
+"nm": "Kartik Malhotra",
+"role": "Senior member",
+"s": "s-B25076"
+},
+{
+"nm": "Ritish Goyal",
+"role": "Senior member",
+"s": "s-B25037"
+},
+{
+"nm": "Pranav Kabra",
+"role": "Senior member",
+"s": "s-B25142"
+},
+{
+"nm": "Akanksha Jain",
+"role": "Senior member",
+"s": "s-B25167"
+},
+{
+"nm": "Nanditha Menon",
+"role": "Senior member",
+"s": "s-B25027"
+},
+{
+"nm": "Pranav Moudgalya",
+"role": "Senior member",
+"s": "s-B25194"
+}
+],
+"notes": ""
+},
+"coms/ciiyi": {
+"name": "CII-Yi / TEDx",
+"type": "Extracurricular",
+"members": [
+{
+"nm": "Sayan Chakraborty",
+"role": "Secretary",
+"v": "Events",
+"s": "s-B25098"
+},
+{
+"nm": "Khushi Agarwal",
+"role": "Treasurer",
+"v": "Spons",
+"s": "s-B25077"
+},
+{
+"nm": "Gauri Bhandurge",
+"role": "TEDx Convenor",
+"v": "Spons",
+"s": "s-B25126"
+},
+{
+"nm": "Nimish Sharma",
+"role": "TEDx Co-convenor",
+"v": "Spons",
+"s": "s-B25139"
+},
+{
+"nm": "Rishi Khandelwal",
+"role": "Senior member",
+"v": "Events",
+"s": "s-B25199"
+},
+{
+"nm": "Sujay Jain",
+"role": "Senior member",
+"v": "Spons",
+"s": "s-B25046"
+},
+{
+"nm": "Swarnima",
+"role": "Senior member",
+"v": "Events",
+"s": "s-H25177"
+},
+{
+"nm": "Paul Jojo Parokkaran",
+"role": "Senior member",
+"v": "PR & Creatives",
+"s": "s-B25140"
+},
+{
+"nm": "Hiteshi Sharma",
+"role": "Senior member",
+"v": "PR & Creatives",
+"s": "s-H25086"
+},
+{
+"nm": "Ishita Ladha",
+"role": "Senior member",
+"v": "PR & Creatives",
+"s": "s-H25027"
+},
+{
+"nm": "Avni Saxena",
+"role": "Senior member",
+"v": "PR & Creatives",
+"s": "s-H25075"
+},
+{
+"nm": "Anisha Choudhary",
+"role": "Senior member",
+"v": "Events",
+"s": "s-BL25002"
+}
+],
+"notes": ""
+},
+"coms/dracula": {
+"name": "House of Dracula (Dramatics & Cultural)",
+"type": "Extracurricular",
+"members": [
+{
+"nm": "Aditya",
+"role": "Senior executive",
+"y": 2,
+"opts": [
+"s-B25005",
+"s-B25060",
+"s-B25114",
+"s-B25166",
+"s-B25303",
+"s-B25444",
+"s-B25463",
+"s-H25004"
+]
+},
+{
+"nm": "Vrinda",
+"role": "Senior executive",
+"s": "s-H25059"
+},
+{
+"nm": "Radhika",
+"role": "Senior executive",
+"s": "s-H25101"
+},
+{
+"nm": "Yashaswi",
+"role": "Senior executive",
+"s": "s-B25109"
+},
+{
+"nm": "Kunal",
+"role": "Senior executive",
+"y": 2,
+"opts": [
+"s-B25132",
+"s-B25185",
+"s-B25386"
+]
+},
+{
+"nm": "Hanna",
+"role": "Senior executive",
+"s": "s-H25146"
+},
+{
+"nm": "Pritha",
+"role": "Senior executive",
+"s": "s-H25040"
+},
+{
+"nm": "Mainak",
+"role": "Senior executive",
+"s": "s-B25134"
+},
+{
+"nm": "Vaishnavi",
+"role": "Senior executive",
+"s": "s-B25160"
+},
+{
+"nm": "Aaditya",
+"role": "Senior executive",
+"s": "s-H25061"
+},
+{
+"nm": "Tejaswini",
+"role": "Senior executive",
+"s": "s-B25104"
+},
+{
+"nm": "Hrittika",
+"role": "Senior executive",
+"s": "s-H25149"
+}
+],
+"notes": ""
+},
+"coms/peace": {
+"name": "PEACE (Sustainability)",
+"type": "Extracurricular",
+"members": [
+{
+"nm": "Yash Patil",
+"role": "Secretary",
+"s": "s-H25119"
+},
+{
+"nm": "Deepti Dekate",
+"role": "Treasurer",
+"s": "s-H25080"
+},
+{
+"nm": "Tejas Verma",
+"role": "Senior member",
+"s": "s-B25158"
+},
+{
+"nm": "Ayush Anand",
+"role": "Senior member",
+"s": "s-B25173"
+},
+{
+"nm": "Nilay Tamane",
+"role": "Senior member",
+"s": "s-B25217"
+},
+{
+"nm": "Shobith Unnithan",
+"role": "Senior member",
+"s": "s-B25206"
+},
+{
+"nm": "Anushka Ghosh",
+"role": "Senior member",
+"s": "s-B25063"
+},
+{
+"nm": "Harini Ramesh",
+"role": "Senior member",
+"s": "s-B25072"
+},
+{
+"nm": "Anjali Nair",
+"role": "Senior member",
+"s": "s-H25011"
+},
+{
+"nm": "Aiswarya AT",
+"role": "Senior member",
+"s": "s-H25067"
+}
+],
+"notes": ""
+},
+"coms/pixl": {
+"name": "piXL (Photography)",
+"type": "Extracurricular",
+"members": [
+{
+"nm": "Adarsh S",
+"role": "Secretary",
+"s": "s-B25004"
+},
+{
+"nm": "Haritha Rajendran",
+"role": "Treasurer",
+"s": "s-H25024"
+},
+{
+"nm": "Abhigyan",
+"role": "Senior member",
+"s": "s-B25002"
+},
+{
+"nm": "Naina",
+"role": "Senior member",
+"s": "s-H25095"
+},
+{
+"nm": "Abirami",
+"role": "Senior member",
+"s": "s-H25122"
+},
+{
+"nm": "Mahati",
+"role": "Senior member",
+"s": "s-B25024"
+},
+{
+"nm": "Khushi",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25077",
+"s-B25306",
+"s-B25364",
+"s-B25426",
+"s-H25031"
+]
+},
+{
+"nm": "Kriti",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-H25091",
+"s-H25154"
+]
+},
+{
+"nm": "Karen",
+"role": "Senior member",
+"s": "s-H25151"
+},
+{
+"nm": "Satyaki",
+"role": "Senior member",
+"s": "s-B25151"
+}
+],
+"notes": ""
+},
+"coms/samarthya": {
+"name": "Samarthya (Human Potential Centre)",
+"type": "Extracurricular",
+"members": [
+{
+"nm": "Prayansh Joshi",
+"role": "Secretary",
+"s": "s-H25163"
+},
+{
+"nm": "Dikshita Bhatnagar",
+"role": "Treasurer",
+"s": "s-H25141"
+},
+{
+"nm": "Shubhangi",
+"role": "Senior member",
+"s": "s-H25109"
+},
+{
+"nm": "Ananya Acharya",
+"role": "Senior member",
+"s": "s-H25129"
+},
+{
+"nm": "Varun Desai",
+"role": "Senior member",
+"s": "s-B25052"
+},
+{
+"nm": "Madhusmita Misra",
+"role": "Senior member",
+"s": "s-H25155"
+},
+{
+"nm": "Shreya Chitalangi",
+"role": "Senior member",
+"s": "s-B25207"
+},
+{
+"nm": "Yogita Kheskani",
+"role": "Senior member",
+"s": "s-H25060"
+},
+{
+"nm": "Nikita Singh",
+"role": "Senior member",
+"s": "s-H25038"
+},
+{
+"nm": "Ananya Shivhare",
+"role": "Senior member",
+"s": "s-H25069"
+},
+{
+"nm": "Shahil",
+"role": "Junior member",
+"v": "Events",
+"s": "s-H26103"
+},
+{
+"nm": "Mohan",
+"role": "Junior member",
+"v": "Events",
+"s": "s-B26094"
+},
+{
+"nm": "Bilal",
+"role": "Junior member",
+"v": "PR",
+"s": "s-H26149"
+},
+{
+"nm": "Neil",
+"role": "Junior member",
+"v": "Events",
+"s": "s-H26093"
+},
+{
+"nm": "Tushar",
+"role": "Junior member",
+"v": "PR",
+"y": 1,
+"opts": [
+"s-B26358",
+"s-B26472"
+]
+},
+{
+"nm": "Sudiksha",
+"role": "Junior member",
+"v": "Creatives",
+"s": "s-H26111"
+},
+{
+"nm": "Yashvi",
+"role": "Junior member",
+"v": "Events",
+"y": 1,
+"opts": [
+"s-B26420",
+"s-H26180"
+]
+},
+{
+"nm": "Mahima",
+"role": "Junior member",
+"v": "Events",
+"s": "s-H26089"
+},
+{
+"nm": "Prakriti",
+"role": "Junior member",
+"v": "Creatives",
+"s": "s-B26199"
+},
+{
+"nm": "Muskan",
+"role": "Junior member",
+"v": "PR",
+"y": 1
+}
+],
+"notes": ""
+},
+"coms/sanchetna": {
+"name": "Sanchetna (Financial Literacy)",
+"type": "Extracurricular",
+"members": [
+{
+"nm": "Isheeka Mitra",
+"role": "Secretary",
+"s": "s-H25026"
+},
+{
+"nm": "Chaitanya Jhunjhunwala",
+"role": "Treasurer",
+"s": "s-B25067"
+},
+{
+"nm": "Priyal",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25331",
+"s-H25100",
+"s-H25164"
+]
+},
+{
+"nm": "Niharika",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25084",
+"s-H25037"
+]
+},
+{
+"nm": "Vandit",
+"role": "Senior member",
+"s": "s-H25117"
+},
+{
+"nm": "Kartik",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25076",
+"s-H25030",
+"s-H25153"
+]
+},
+{
+"nm": "Bhamini",
+"role": "Senior member",
+"s": "s-H25137"
+},
+{
+"nm": "Deepanshee",
+"role": "Senior member",
+"s": "s-B25175"
+},
+{
+"nm": "Anushka",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25009",
+"s-B25063",
+"s-B25170",
+"s-B25345",
+"s-H25073",
+"s-H25133"
+]
+},
+{
+"nm": "Simar",
+"role": "Senior member",
+"s": "s-H25172"
+},
+{
+"nm": "Varnika",
+"role": "Senior member",
+"s": "s-H25058"
+},
+{
+"nm": "Nikita",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25138",
+"s-H25038"
+]
+}
+],
+"notes": ""
+},
+"coms/sigma": {
+"name": "SIGMA (Social Initiatives)",
+"type": "Extracurricular",
+"members": [
+{
+"nm": "Sagnik",
+"role": "Senior member",
+"s": "s-H25043"
+},
+{
+"nm": "Afia",
+"role": "Senior member",
+"s": "s-H25126"
+},
+{
+"nm": "Gitika",
+"role": "Senior member",
+"s": "s-H25023"
+},
+{
+"nm": "Hari",
+"role": "Senior member",
+"s": "s-B25017"
+},
+{
+"nm": "Niharika",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25084",
+"s-H25037"
+]
+},
+{
+"nm": "Mehul",
+"role": "Senior member",
+"s": "s-H25156"
+},
+{
+"nm": "Suneha",
+"role": "Senior member",
+"s": "s-H25054"
+},
+{
+"nm": "Somya",
+"role": "Senior member",
+"s": "s-H25052"
+},
+{
+"nm": "Adarsh",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25004",
+"s-B25058"
+]
+},
+{
+"nm": "Aayush",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25056",
+"s-B25110",
+"s-B25378"
+]
+},
+{
+"nm": "Vasu",
+"role": "Senior member",
+"s": "s-B25162"
+},
+{
+"nm": "Rhythm",
+"role": "Senior member",
+"s": "s-H25165"
+}
+],
+"notes": ""
+},
+"coms/spicmacay": {
+"name": "SPICMACAY",
+"type": "Extracurricular",
+"members": [
+{
+"nm": "Srishti",
+"role": "Secretary",
+"s": "s-B25156"
+},
+{
+"nm": "Isha",
+"role": "Treasurer",
+"s": "s-B25181"
+},
+{
+"nm": "Ishika",
+"role": "Senior member",
+"v": "PR",
+"s": "s-B25075"
+},
+{
+"nm": "Debasmita",
+"role": "Senior member",
+"v": "Spons",
+"s": "s-H25018"
+},
+{
+"nm": "Anchit",
+"role": "Senior member",
+"v": "Events",
+"s": "s-H25070"
+},
+{
+"nm": "Dhruv",
+"role": "Senior member",
+"v": "Spons",
+"y": 2,
+"opts": [
+"s-B25362",
+"s-H25019",
+"s-H25140"
+]
+},
+{
+"nm": "Devika",
+"role": "Senior member",
+"v": "PR",
+"s": "s-B25304"
+},
+{
+"nm": "Abhishri",
+"role": "Senior member",
+"v": "Creatives",
+"s": "s-H25062"
+}
+],
+"notes": ""
+},
+"coms/toastmasters": {
+"name": "Toastmasters XLRI",
+"type": "Extracurricular",
+"members": [
+{
+"nm": "Riya Chhikara",
+"role": "President",
+"s": "s-B25146"
+},
+{
+"nm": "Nikita Arora",
+"role": "Treasurer",
+"s": "s-B25138"
+},
+{
+"nm": "Gitel",
+"role": "Senior member",
+"s": "s-B25178"
+},
+{
+"nm": "Mihika",
+"role": "Senior member",
+"s": "s-B25081"
+},
+{
+"nm": "Anjali",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25324",
+"s-B25398",
+"s-H25011",
+"s-H25132"
+]
+},
+{
+"nm": "Kaushik",
+"role": "Senior member",
+"s": "s-B25131"
+},
+{
+"nm": "Joy",
+"role": "Senior member",
+"s": "s-B25182"
+},
+{
+"nm": "Priyal",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25331",
+"s-H25100",
+"s-H25164"
+]
+},
+{
+"nm": "Adarshini",
+"role": "Senior member",
+"s": "s-H25003"
+},
+{
+"nm": "Shivashish",
+"role": "Senior member",
+"s": "s-B25154"
+}
+],
+"notes": ""
+},
+"coms/xlanc": {
+"name": "XLANC (Adventure & Nature)",
+"type": "Extracurricular",
+"members": [
+{
+"nm": "Anant Goel",
+"role": "Secretary",
+"s": "s-B25116"
+},
+{
+"nm": "Mowleeshwar Yadav",
+"role": "Treasurer",
+"s": "s-B25082"
+},
+{
+"nm": "Varnika Jain",
+"role": "Senior member",
+"s": "s-H25058"
+},
+{
+"nm": "Parth Chawla",
+"role": "Senior member",
+"s": "s-H25098"
+},
+{
+"nm": "D Janani",
+"role": "Senior member",
+"s": "s-H25139"
+},
+{
+"nm": "Sakshi Nahata",
+"role": "Senior member",
+"s": "s-H25104"
+},
+{
+"nm": "Karnpriya",
+"role": "Senior member",
+"s": "s-H25090"
+},
+{
+"nm": "Swati",
+"role": "Junior member",
+"v": "Events",
+"s": "s-B26090"
+},
+{
+"nm": "Shashank",
+"role": "Junior member",
+"v": "Spons",
+"y": 1,
+"opts": [
+"s-B26350",
+"s-H26165"
+]
+},
+{
+"nm": "Animesh",
+"role": "Junior member",
+"v": "Spons",
+"s": "s-B26012"
+},
+{
+"nm": "Arushi",
+"role": "Junior member",
+"v": "Creatives",
+"y": 1,
+"opts": [
+"s-B26019",
+"s-H26011",
+"s-H26071",
+"s-H26129"
+]
+},
+{
+"nm": "Anudeep",
+"role": "Junior member",
+"v": "Spons",
+"s": "s-B26016"
+},
+{
+"nm": "Tanmita",
+"role": "Junior member",
+"v": "PR",
+"s": "s-H26053"
+},
+{
+"nm": "Deekshitha",
+"role": "Junior member",
+"v": "Creatives",
+"s": "s-B26025"
+},
+{
+"nm": "Eesha",
+"role": "Junior member",
+"v": "Events",
+"s": "s-H26136"
+},
+{
+"nm": "Oishik",
+"role": "Junior member",
+"v": "PR",
+"s": "s-H26034"
+}
+],
+"notes": ""
+},
+"coms/xplore": {
+"name": "Xplore (CXO Club)",
+"type": "Extracurricular",
+"members": [
+{
+"nm": "C P Malikah",
+"role": "Secretary",
+"s": "s-H25078"
+},
+{
+"nm": "Shivam Litoria",
+"role": "Treasurer",
+"s": "s-B25100"
+},
+{
+"nm": "Shivank",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25436",
+"s-H25106"
+]
+},
+{
+"nm": "Foram",
+"role": "Senior member",
+"s": "s-B25071"
+},
+{
+"nm": "Ananya",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25007",
+"s-B25464",
+"s-H25009",
+"s-H25069",
+"s-H25129"
+]
+},
+{
+"nm": "Aarushi",
+"role": "Senior member",
+"s": "s-B25055"
+},
+{
+"nm": "Prarthana",
+"role": "Senior member",
+"s": "s-B25195"
+},
+{
+"nm": "Rakshith",
+"role": "Senior member",
+"s": "s-B25197"
+},
+{
+"nm": "Chaitanya",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25013",
+"s-B25067",
+"s-B25347"
+]
+},
+{
+"nm": "Faria",
+"role": "Senior member",
+"s": "s-B25327"
+},
+{
+"nm": "Anushka",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25009",
+"s-B25063",
+"s-B25170",
+"s-B25345",
+"s-H25073",
+"s-H25133"
+]
+}
+],
+"notes": ""
+},
+"coms/sportscom": {
+"name": "SportsCom",
+"type": "Extracurricular",
+"members": [],
+"notes": ""
+},
+"coms/alcom": {
+"name": "ALCOM (Alumni)",
+"type": "Functional",
+"members": [
+{
+"nm": "Amal",
+"role": "Secretary",
+"s": "s-B25061"
+},
+{
+"nm": "Tejaswini",
+"role": "Treasurer",
+"s": "s-B25104"
+},
+{
+"nm": "Adarshini",
+"role": "Senior member",
+"s": "s-H25003"
+},
+{
+"nm": "Aditya",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25005",
+"s-B25060",
+"s-B25114",
+"s-B25166",
+"s-B25303",
+"s-B25444",
+"s-B25463",
+"s-H25004"
+]
+},
+{
+"nm": "Aayush",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25056",
+"s-B25110",
+"s-B25378"
+]
+},
+{
+"nm": "Devang",
+"role": "Senior member",
+"s": "s-H25081"
+},
+{
+"nm": "Kriti",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-H25091",
+"s-H25154"
+]
+},
+{
+"nm": "Nandini",
+"role": "Senior member",
+"s": "s-H25035"
+},
+{
+"nm": "Richita",
+"role": "Senior member",
+"s": "s-BL25009"
+},
+{
+"nm": "Suhaani",
+"role": "Senior member",
+"s": "s-H25175"
+}
+],
+"notes": ""
+},
+"coms/exlink": {
+"name": "ExLink (External Linkages)",
+"type": "Functional",
+"members": [
+{
+"nm": "Saavi Natekar",
+"role": "Secretary",
+"s": "s-B25149"
+},
+{
+"nm": "Vasu Goyal",
+"role": "Treasurer",
+"s": "s-B25162"
+},
+{
+"nm": "Vaishnavi Patil",
+"role": "Senior member",
+"s": "s-B25160"
+},
+{
+"nm": "Radhika Verma",
+"role": "Senior member",
+"s": "s-H25101"
+},
+{
+"nm": "Poorva Jindal",
+"role": "Senior member",
+"s": "s-H25039"
+},
+{
+"nm": "Shivashish Roy",
+"role": "Senior member",
+"s": "s-B25154"
+},
+{
+"nm": "Nikita Arora",
+"role": "Senior member",
+"s": "s-B25138"
+},
+{
+"nm": "Anisha Mohanty",
+"role": "Senior member",
+"s": "s-H25010"
+},
+{
+"nm": "Ahaan Vaidya",
+"role": "Senior member",
+"s": "s-H25066"
+},
+{
+"nm": "Megha Rao",
+"role": "Senior member",
+"s": "s-BL25007"
+}
+],
+"notes": ""
+},
+"coms/infracom": {
+"name": "InfraCom (Infrastructure)",
+"type": "Functional",
+"members": [
+{
+"nm": "Singuluri Jhanvi",
+"role": "Secretary",
+"s": "s-H25173"
+},
+{
+"nm": "Surisetti Manasa",
+"role": "Treasurer",
+"s": "s-H25114"
+},
+{
+"nm": "Akshat Pratap Singh",
+"role": "Senior member",
+"s": "s-B25006"
+},
+{
+"nm": "Aneeta George",
+"role": "Senior member",
+"s": "s-H25130"
+},
+{
+"nm": "Ayush Srivastava",
+"role": "Senior member",
+"s": "s-H25015"
+},
+{
+"nm": "Devikaa Kumar",
+"role": "Senior member",
+"s": "s-B25015"
+},
+{
+"nm": "G Vamsidharan",
+"role": "Senior member",
+"s": "s-B25177"
+},
+{
+"nm": "Mudrika Singhal",
+"role": "Senior member",
+"s": "s-B25189"
+},
+{
+"nm": "Trigunaditya Panda",
+"role": "Senior member",
+"s": "s-H25116"
+}
+],
+"notes": ""
+},
+"coms/isep": {
+"name": "ISEP (International Exchange)",
+"type": "Functional",
+"members": [
+{
+"nm": "Bhumi Maheshwari",
+"role": "Secretary",
+"s": "s-H25077"
+},
+{
+"nm": "Abhigyan Chatterjee",
+"role": "Treasurer",
+"s": "s-B25002"
+},
+{
+"nm": "Chaitali Ajeygoenkar",
+"role": "Senior member",
+"s": "s-H25138"
+},
+{
+"nm": "Inban Azhagiri",
+"role": "Senior member",
+"s": "s-B25074"
+},
+{
+"nm": "Shreya Talwar",
+"role": "Senior member",
+"s": "s-B25044"
+},
+{
+"nm": "Sidhharth Chandan Dalai",
+"role": "Senior member",
+"s": "s-B25101"
+},
+{
+"nm": "Taranjot Arora",
+"role": "Senior member",
+"s": "s-H25115"
+}
+],
+"notes": ""
+},
+"coms/akeera": {
+"name": "Akeera (Mental Health Support)",
+"type": "Interest group",
+"members": [
+{
+"nm": "Simar Chhabra",
+"role": "Secretary",
+"s": "s-H25172"
+},
+{
+"nm": "Priyal Naik",
+"role": "Treasurer",
+"s": "s-H25164"
+},
+{
+"nm": "Kartik Gupta",
+"role": "Senior member",
+"s": "s-H25030"
+},
+{
+"nm": "Ameya Javeri",
+"role": "Senior member",
+"s": "s-H25068"
+},
+{
+"nm": "Sakshi Didwania",
+"role": "Senior member",
+"s": "s-B25201"
+},
+{
+"nm": "Mainak Chakraborty",
+"role": "Senior member",
+"s": "s-B25134"
+},
+{
+"nm": "Somya Gupta",
+"role": "Senior member",
+"s": "s-H25052"
+},
+{
+"nm": "Kanak Joshi",
+"role": "Senior member",
+"s": "s-H25028"
+},
+{
+"nm": "Anisha Mohanty",
+"role": "Senior member",
+"s": "s-H25010"
+},
+{
+"nm": "Pallavi",
+"role": "Senior member",
+"s": "s-B25030"
+}
+],
+"notes": ""
+},
+"coms/flix": {
+"name": "Flix (Entertainment)",
+"type": "Interest group",
+"members": [
+{
+"nm": "Pratik Panda",
+"role": "Secretary",
+"s": "s-B25032"
+},
+{
+"nm": "Anirudh Malhotra",
+"role": "Treasurer",
+"s": "s-B25008"
+},
+{
+"nm": "Moksha",
+"role": "Senior member",
+"s": "s-H25157"
+},
+{
+"nm": "Yashaswini",
+"role": "Senior member",
+"s": "s-H25120"
+},
+{
+"nm": "Rohit",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25147",
+"s-BL25012"
+]
+},
+{
+"nm": "Arpit",
+"role": "Senior member",
+"s": "s-B25172"
+},
+{
+"nm": "Upanshu",
+"role": "Senior member",
+"s": "s-B25049"
+},
+{
+"nm": "Karnpriya",
+"role": "Senior member",
+"s": "s-H25090"
+},
+{
+"nm": "Kriti",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-H25091",
+"s-H25154"
+]
+},
+{
+"nm": "Yash",
+"role": "Senior member",
+"y": 2,
+"opts": [
+"s-B25054",
+"s-B25108",
+"s-B25319",
+"s-B25357",
+"s-B25418",
+"s-B25419",
+"s-H25119"
+]
+}
+],
+"notes": ""
+},
+"coms/nhrd": {
+"name": "NHRD Jamshedpur Chapter",
+"type": "Interest group",
+"members": [
+{
+"nm": "Priyansh",
+"role": "Senior member",
+"s": "s-H25042"
+},
+{
+"nm": "Aiswarya",
+"role": "Senior member",
+"s": "s-H25067"
+},
+{
+"nm": "Prayansh",
+"role": "Senior member",
+"s": "s-H25163"
+},
+{
+"nm": "Anita",
+"role": "Senior member",
+"s": "s-H25071"
+},
+{
+"nm": "Ahaan",
+"role": "Senior member",
+"s": "s-H25066"
+}
+],
+"notes": ""
+},
+"coms/jampot": {
+"name": "Café Jampot",
+"type": "Venture",
+"members": [
+{
+"nm": "Hrishi Raaj Singh Chauhan",
+"role": "Senior managing partner",
+"s": "s-B25019"
+},
+{
+"nm": "Sresth Tosniwal",
+"role": "Senior managing partner",
+"s": "s-B25155"
+},
+{
+"nm": "Nikhil Sharma",
+"role": "Senior managing partner",
+"s": "s-B25028"
+},
+{
+"nm": "Anirudh Malhotra",
+"role": "Senior managing partner",
+"s": "s-B25008"
+},
+{
+"nm": "Aditya Agarwal",
+"role": "Senior managing partner",
+"s": "s-H25124"
+}
+],
+"notes": ""
+}
+}
