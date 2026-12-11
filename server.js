@@ -9,7 +9,8 @@
  *
  * Settings (environment variables, see .env.example):
  *   PORT            port to listen on (default 3000)
- *   DATA_DIR        folder for the database file (default ./data). Must be on a persistent disk.
+ *   DATA_DIR        folder for the database file. Must be on a persistent disk. Defaults to the
+ *                   Railway volume's mount path when a volume is attached, otherwise ./data.
  *   ADMIN_USERNAME  first admin's username, used only when there are no users yet
  *   ADMIN_PASSWORD  first admin's password, used only when there are no users yet
  *   COOKIE_SECURE   "true" to force secure cookies, "false" to turn them off (default: on when the request is HTTPS)
@@ -29,10 +30,26 @@ try {
 } catch (e) { /* no .env file */ }
 
 const PORT = Number(process.env.PORT) || 3000;
-const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const DATA_DIR = process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(__dirname, 'data');
 const SESSION_DAYS = 30;
 const MAX_DOC_BYTES = 256 * 1024;
 fs.mkdirSync(DATA_DIR, { recursive: true });
+
+/* On Railway, anything outside an attached volume is wiped on every redeploy. */
+function storageStatus() {
+  const onRailway = !!(process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_PROJECT_ID || process.env.RAILWAY_SERVICE_ID);
+  const vol = process.env.RAILWAY_VOLUME_MOUNT_PATH ? path.resolve(process.env.RAILWAY_VOLUME_MOUNT_PATH) : null;
+  const dir = path.resolve(DATA_DIR);
+  const onVolume = !!vol && (dir === vol || dir.startsWith(vol + path.sep));
+  return { dataDir: dir, onRailway, volume: vol, persistent: !onRailway || onVolume };
+}
+{
+  const st = storageStatus();
+  if (!st.persistent) {
+    console.warn('\n!!! WARNING: the database is at ' + st.dataDir + ', which is NOT on a Railway volume.');
+    console.warn('!!! Every redeploy will wipe all data and logins. Attach a volume (mount path /data) and set DATA_DIR=/data.\n');
+  } else console.log('Database folder: ' + st.dataDir + (st.volume ? ' (Railway volume)' : ''));
+}
 
 /* ---------- database ---------- */
 const db = new Database(path.join(DATA_DIR, 'gensec.db'));
@@ -316,18 +333,126 @@ app.delete('/api/admin/users/:id', need('admin'), (req, res) => {
   try { writeDoc('team/' + u.id, 'delete', null, me.id); } catch (e) { /* ignore */ }
   res.json({ ok: true });
 });
+/* Backups carry the dashboard data and the login accounts. Passwords are stored only as
+   salted scrypt hashes, so a backup never contains a readable password, but it should
+   still be kept private. */
+const UID = /^u_[A-Za-z0-9_-]{6,40}$/;
+const ROLES = ['admin', 'editor', 'viewer'];
 app.get('/api/admin/export', need('admin'), (req, res) => {
   const docs = {}; for (const r of q.allDocs.all()) docs[r.path] = JSON.parse(r.data);
+  const users = db.prepare('SELECT id,username,name,role,pass,disabled,created,last_login FROM users ORDER BY created').all();
   res.set('Content-Disposition', `attachment; filename="gensec-backup-${now().slice(0, 10)}.json"`);
-  res.json({ exportedAt: now(), docs });
+  res.json({ app: 'gensec-war-room', format: 2, exportedAt: now(), users, docs });
 });
+
+// Swap every exact occurrence of one account id for another inside a value (keys included).
+function swapIds(v, from, to) {
+  if (v === from) return [to, true];
+  if (Array.isArray(v)) { let ch = false; const out = v.map(x => { const [y, c] = swapIds(x, from, to); ch = ch || c; return y; }); return [out, ch]; }
+  if (isObj(v)) {
+    let ch = false; const out = {};
+    for (const [k, x] of Object.entries(v)) { const [y, c] = swapIds(x, from, to); ch = ch || c || k === from; out[k === from ? to : k] = y; }
+    return [out, ch];
+  }
+  return [v, false];
+}
+// Hand everything that points at account `from` (owners, authors, team list) to account `to`.
+function relinkRefs(from, to, by) {
+  let changed = 0;
+  for (const r of q.allDocs.all()) {
+    if (r.path === 'team/' + from) {
+      const old = JSON.parse(r.data), cur = q.getDoc.get('team/' + to);
+      if (!cur || String(old.seen || '') > String(JSON.parse(cur.data).seen || '')) writeDoc('team/' + to, 'set', { ...(cur ? JSON.parse(cur.data) : {}), seen: old.seen || '' }, by);
+      writeDoc(r.path, 'delete', null, by); changed++; continue;
+    }
+    const [next, ch] = swapIds(JSON.parse(r.data), from, to);
+    if (ch) { writeDoc(r.path, 'set', next, by); changed++; }
+  }
+  db.prepare('UPDATE docs SET by=? WHERE by=?').run(to, from);
+  return changed;
+}
+
 app.post('/api/admin/import', need('admin'), (req, res) => {
-  const docs = req.body?.docs;
+  const docs = req.body?.docs, users = req.body?.users;
   if (!isObj(docs)) return res.status(400).json({ error: 'That is not a backup file from this app.' });
-  let n = 0;
-  try { db.transaction(() => { for (const [p, d] of Object.entries(docs)) { writeDoc(p, 'set', d, currentUser(req).id); n++; } })(); }
+  if (users !== undefined && !Array.isArray(users)) return res.status(400).json({ error: 'The accounts in this backup look damaged.' });
+  for (const u of users || []) {
+    const bad = !isObj(u) || !UID.test(String(u.id)) || usernameProblem(u.username) || !ROLES.includes(u.role)
+      || typeof u.pass !== 'string' || !/^scrypt\$[^$]+\$[^$]+$/.test(u.pass) || typeof u.name !== 'string';
+    if (bad) return res.status(400).json({ error: 'The accounts in this backup look damaged, so nothing was restored.' });
+  }
+  const me = currentUser(req);
+  let n = 0, nu = 0, meNow = null;
+  const replaced = [];
+  try {
+    db.transaction(() => {
+      for (const u of users || []) {
+        // A fresh account with the same username (for example the admin made after a wipe)
+        // gives way to the one in the backup; its data is handed over below.
+        const clash = q.userByName.get(String(u.username).trim());
+        if (clash && clash.id !== u.id) {
+          replaced.push([clash.id, u.id]);
+          if (clash.id === me.id) meNow = u.id;
+          db.prepare('DELETE FROM users WHERE id=?').run(clash.id);
+        }
+        const vals = [String(u.username).trim(), String(u.name).slice(0, 80) || u.username, u.role, u.pass, u.disabled ? 1 : 0];
+        if (q.userById.get(u.id)) { db.prepare('UPDATE users SET username=?,name=?,role=?,pass=?,disabled=? WHERE id=?').run(...vals, u.id); q.deleteUserSessions.run(u.id); }
+        else db.prepare('INSERT INTO users(id,username,name,role,pass,disabled,created,last_login) VALUES(?,?,?,?,?,?,?,?)').run(u.id, ...vals, String(u.created || now()), u.last_login || null);
+        nu++;
+      }
+      const by = meNow || me.id;
+      for (const [p, d] of Object.entries(docs)) { writeDoc(p, 'set', d, by); n++; }
+      for (const [from, to] of replaced) relinkRefs(from, to, by);
+      for (const u of users || []) if (!q.getDoc.get('team/' + u.id)) writeDoc('team/' + u.id, 'set', { seen: '' }, by);
+      if (q.countAdmins.get().n < 1) throw new StoreError(400, 'This backup would leave no active admin, so nothing was restored.');
+    })();
+  } catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
+  // If the backup replaced the account doing the restore, keep them signed in as the restored one.
+  if (meNow) setSession(req, res, meNow);
+  res.json({ imported: n, users: nu, relogged: !!meNow });
+});
+
+/* Old accounts: ids that the data still points at but that no longer have a login,
+   for example after accounts were recreated. An admin can hand each one to a current account. */
+let peopleNames = null;
+function personName(id) {
+  if (!peopleNames) { peopleNames = {}; try { for (const x of JSON.parse(fs.readFileSync(path.join(__dirname, 'private', 'people.json'), 'utf8'))) peopleNames[x.id] = x.n; } catch (e) { /* none */ } }
+  return peopleNames[id] || null;
+}
+function findOrphans() {
+  const live = new Set(db.prepare('SELECT id FROM users').all().map(u => u.id));
+  const out = {};
+  const get = id => (out[id] = out[id] || { id, people: 0, sample: [], remarks: 0, remarkSample: '', tasks: 0, committees: 0, updates: 0, refs: 0, seen: '' });
+  const scan = (v, hit) => { if (typeof v === 'string') { if (UID.test(v) && !live.has(v)) hit(v); } else if (Array.isArray(v)) v.forEach(x => scan(x, hit)); else if (isObj(v)) for (const [k, x] of Object.entries(v)) { if (UID.test(k) && !live.has(k)) hit(k); scan(x, hit); } };
+  for (const r of q.allDocs.all()) {
+    const [col, id] = [r.path.split('/')[0], r.path.split('/').slice(1).join('/')];
+    const d = JSON.parse(r.data);
+    if (col === 'team' && UID.test(id) && !live.has(id)) { get(id).seen = d.seen || ''; continue; }
+    scan(d, x => { get(x).refs++; });
+    if (col === 'state' && d.own && out[d.own]) { const o = out[d.own]; o.people++; if (o.sample.length < 4) o.sample.push(personName(id) || id); }
+    if (col === 'state' && d.by && out[d.by]) out[d.by].updates++;
+    if (col === 'remarks' && d.by && out[d.by]) { out[d.by].remarks++; if (!out[d.by].remarkSample) out[d.by].remarkSample = String(d.text || '').slice(0, 80); }
+    if (col === 'tasks' && d.own && out[d.own]) out[d.own].tasks++;
+    if (col === 'coms' && d.own && out[d.own]) out[d.own].committees++;
+  }
+  return Object.values(out).sort((a, b) => (b.people + b.remarks + b.tasks) - (a.people + a.remarks + a.tasks));
+}
+app.get('/api/admin/storage', need('admin'), (req, res) => res.json(storageStatus()));
+app.get('/api/admin/orphans', need('admin'), (req, res) => res.json({ orphans: findOrphans() }));
+app.post('/api/admin/relink', need('admin'), (req, res) => {
+  const { from, to } = req.body || {};
+  if (!UID.test(String(from)) || q.userById.get(from)) return res.status(400).json({ error: 'That old account is not in the list.' });
+  if (to === null) { // remove an old entry that has nothing assigned to it
+    const o = findOrphans().find(x => x.id === from);
+    if (o && o.refs) return res.status(400).json({ error: 'Work is still assigned to this old account. Hand it over instead.' });
+    writeDoc('team/' + from, 'delete', null, currentUser(req).id);
+    return res.json({ changed: 1 });
+  }
+  if (!q.userById.get(to)) return res.status(400).json({ error: 'Pick a current account.' });
+  let changed = 0;
+  try { db.transaction(() => { changed = relinkRefs(from, to, currentUser(req).id); })(); }
   catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
-  res.json({ imported: n });
+  res.json({ changed });
 });
 
 /* data */
